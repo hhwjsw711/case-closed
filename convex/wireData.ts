@@ -16,7 +16,7 @@ export const ring = internalMutation({ args: { roomId: v.id("rooms"), key: v.str
   const id = await ctx.db.insert("calls", { roomId: a.roomId, key: a.key, from: c.from, text: c.text, grants: c.grants, heard: false });
   for (const w of await ctx.db.query("wires").withIndex("by_room", (q) => q.eq("roomId", a.roomId)).take(6)) await ctx.scheduler.runAfter(0, internal.wire.deliver, { spaceId: w.spaceId, text: `${c.from}: ${c.text}`, callId: id }); } });
 export const pickUp = mutation({ args: { ...session, id: v.id("calls") }, handler: async (ctx, a) => { const { me } = await whoIs(ctx, a); await limit(ctx, "board", me._id); const c = await ctx.db.get(a.id); if (c?.roomId !== a.roomId) return; await ctx.db.patch(c._id, { heard: true }); if (c.grants) await discover(ctx, a.roomId, c.grants, c.from); } });
-export const firstCall = mutation({ args: session, handler: async (ctx, a) => { await whoIs(ctx, a); await ctx.scheduler.runAfter(6000, internal.wireData.ring, { roomId: a.roomId, key: "constable" }); } });
+export const firstCall = mutation({ args: session, handler: async (ctx, a) => { const { room } = await whoIs(ctx, a); if (!room.demo) await ctx.scheduler.runAfter(6000, internal.wireData.ring, { roomId: a.roomId, key: "constable" }); } });
 export const unlink = mutation({ args: session, handler: async (ctx, a) => { await whoIs(ctx, a); for (const w of await ctx.db.query("wires").withIndex("by_room", (q) => q.eq("roomId", a.roomId)).take(6)) await ctx.db.delete(w._id); } });
 export const relayed = internalMutation({ args: { id: v.id("calls"), ok: v.boolean() }, handler: (ctx, a) => ctx.db.patch(a.id, { relayed: a.ok ? "sent" : "failed" }) });
 

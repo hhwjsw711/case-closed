@@ -31,7 +31,7 @@ export const allowModel = internalMutation({ args: {}, handler: async (ctx) => (
 export const finish = internalMutation({
   args: { roomId: v.id("rooms"), suspect: v.string(), reply: v.id("tape"), text: v.string(), unlocked: v.array(v.string()), source: v.union(v.literal("model"), v.literal("script")) },
   handler: async (ctx, a) => {
-    const room = (await ctx.db.get(a.roomId))!; await ctx.db.patch(a.reply, { text: a.text, pending: false, source: a.source });
+    const room = (await ctx.db.get(a.roomId))!; const asked = await ctx.db.get(a.reply); await ctx.db.patch(a.reply, { text: a.text, pending: false, source: a.source, ms: asked ? Math.round(Date.now() - asked._creationTime) : undefined });
     const s = suspectById.get(a.suspect)!; await ctx.db.patch(room._id, { told: [...new Set([...room.told, ...a.unlocked])] });
     for (const x of s.secrets) if (a.unlocked.includes(x.id) && x.grants) await discover(ctx, a.roomId, x.grants, s.name);
   },

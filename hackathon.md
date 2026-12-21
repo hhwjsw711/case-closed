@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** gpt-6-luna
 - **Started:** 2026-12-21T07:44:22Z
-- **Last updated:** 2026-12-21T08:57:27Z
+- **Last updated:** 2026-12-21T21:34:39Z
 
 ## Partner evidence
 
@@ -46,3 +46,13 @@ fallback (`convex/interrogate.ts`, `e2e/live-voices.mjs`).
 Published the repository and the live app, then played the whole case through on
 the public deployment. Fixed the in-game web address, which had followed the
 test deployment (`src/Desk.tsx`).
+
+### 2026-12-21 - working tree
+Rebuilt the site to match the film: a new opening page with a turnable clock, a
+film viewer, a guided tutorial, a manual, and room plates rendered from the
+film's own scene (`src/Opening.tsx`, `src/Film.tsx`, `src/Guide.tsx`,
+`film/plates.py`). Added a two-minute demo that uses a second live session,
+Daytona and the suspects' model, then lists what really ran (`src/Demo.tsx`).
+Fixed browser-agent reports being discarded when the agent ran out of steps
+(`convex/legman.ts`). Browser tests now cover the demo, tutorial, film and a
+lost connection (`e2e/play.spec.ts`).

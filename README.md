@@ -4,7 +4,18 @@ A detective game for one to six people around one corkboard. Port Merrow, Octobe
 
 **Play it: [fine-crane-901.convex.site](https://fine-crane-901.convex.site)**
 
-![The shared board](docs/screenshots/board.jpg)
+![The opening: a rain-dark office with one lamp on](docs/screens/opening.jpg)
+
+## Two minutes, no sign-up
+
+Choose **Try the demo**. It opens a real case with a second detective signed in beside you on a small monitor. You move a photograph and it moves on both screens, run Python on a recovered disk, and put a log in front of a man who lied about it. Nothing in it is recorded. At the end it shows what ran and how long each service took, or that you skipped it.
+
+| | |
+|---|---|
+| ![Two sessions, one board](docs/screens/demo-board.jpg) | ![Python in a Daytona sandbox](docs/screens/demo-daytona.jpg) |
+| ![The keeper changes his story](docs/screens/demo-interview.jpg) | ![What really ran](docs/screens/demo-record.jpg) |
+
+One paper is pinned ahead of time so the demo fits in two minutes. The demo says so too.
 
 ## The film
 
@@ -12,7 +23,7 @@ A detective game for one to six people around one corkboard. Port Merrow, Octobe
 
 ## Play
 
-Open the case, sign your name, and send the case number to a colleague. Everything on the desk works: the board, the terminal, the telephone, the tape recorder, the notebook. When you know what happened, close the case. It can be solved by reasoning alone. **[docs/CASE_BIBLE.md](docs/CASE_BIBLE.md) contains the full solution.**
+Open the case, sign your name, and send the case number to a colleague. The first case shows you round, one real action at a time. The manual (press `?`) explains each object, lists the keys and restarts the tour. Everything on the desk works: the board, the terminal, the telephone, the tape recorder, the notebook. When you know what happened, close the case. It can be solved by reasoning alone. **[docs/CASE_BIBLE.md](docs/CASE_BIBLE.md) contains the full solution.**
 
 ## How it uses Convex and its partners
 
@@ -39,8 +50,8 @@ Optional keys are listed in [.env.example](.env.example). Set them with `npx con
 
 ```bash
 npm test            # case logic, access control, leaks, webhook signatures
-npm run e2e         # full playthrough and two-player sync in Chrome
+npm run e2e         # full playthrough, two players, demo, tutorial and film in Chrome
 npm run typecheck
 ```
 
-More: [architecture](docs/ARCHITECTURE.md), [assets and licences](docs/ATTRIBUTION.md), [build log](hackathon.md). MIT licensed. Everyone and everywhere in the game is invented.
+More: [architecture](docs/ARCHITECTURE.md), [creative direction](docs/CREATIVE_DIRECTION.md), [assets and licences](docs/ATTRIBUTION.md), [build log](hackathon.md). MIT licensed. Everyone and everywhere in the game is invented.

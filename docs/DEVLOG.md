@@ -29,6 +29,13 @@
 
 - A new thread's label box lost focus on release of the mouse, so typing went nowhere. It now keeps focus.
 
+### Redesign
+- The site was rebuilt around the film: new opening page, film viewer, live demo, tutorial and manual, and new room plates rendered from the film's scene.
+- Focusing a field scrolled the room out of frame after a terminal command. The room can no longer scroll.
+- On phones the tutorial card covered the button it asked for. It now carries that button itself, and folds away while a paper is held.
+- Anchor Browser marks a run that used up its steps as an error even when it returns a sound report. We were discarding those. One of three errands failed this way; after the fix, three of three came back with evidence.
+- With the server unreachable, the demo button waited silently. The page now says there is no line.
+
 ## Known issues
 - `spectrum-ts` brings in 23 moderate npm advisories through its link-preview dependency (`css-what`). It runs only on the server and we do not use link previews. The offered fix is a breaking downgrade.
 - Voices fall back to scripted lines, marked "from the file", when no model answers.

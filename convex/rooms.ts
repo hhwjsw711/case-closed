@@ -20,14 +20,17 @@ async function seat(ctx: MutationCtx, roomId: Id<"rooms">, token: string, name: 
   if (all.length >= 6) fail("Six detectives are already on this case.");
   await ctx.db.insert("members", { roomId, tokenHash, name: n, role: ROLES[all.length % 3], ink: INKS[all.length], lastSeen: Date.now() });
 }
+/** Papers the demonstration starts with, beyond the ordinary ones, so nobody has to earn a lead before seeing it used. */
+const DEMO_PAPERS = ["lamp_log"];
 export const open = mutation({
-  args: { token: v.string(), name: v.string() },
+  args: { token: v.string(), name: v.string(), demo: v.optional(v.boolean()) },
   handler: async (ctx, a) => {
     if (!(await limits.limit(ctx, "openRoom")).ok) fail("The records office is busy. Try again shortly.");
     let c = code(); while (await ctx.db.query("rooms").withIndex("by_code", (q) => q.eq("code", c)).unique()) c = code();
-    const roomId = await ctx.db.insert("rooms", { code: c, createdAt: Date.now(), status: "open", staffMail: false, told: [], revision: 0 });
+    const roomId = await ctx.db.insert("rooms", { code: c, createdAt: Date.now(), status: "open", staffMail: false, told: [], revision: 0, ...(a.demo && { demo: true }) });
     await seat(ctx, roomId, a.token, a.name);
     for (const e of EVIDENCE) if (e.start) await discover(ctx, roomId, e.id, "Constabulary");
+    if (a.demo) for (const id of DEMO_PAPERS) await discover(ctx, roomId, id, "Pinned for the demonstration");
     return { roomId, code: c };
   },
 });
@@ -58,7 +61,7 @@ export const board = query({
     const [pins, threads, notes, members] = await Promise.all([by("pins"), by("threads"), by("notes"), ctx.db.query("members").withIndex("by_room", (q) => q.eq("roomId", a.roomId)).take(6)]);
     const covered = new Set(members.map((m) => m.role));
     return {
-      code: room.code, status: room.status, staffMail: room.staffMail, verdict: room.verdict ? JSON.parse(room.verdict) : null,
+      code: room.code, demo: !!room.demo, status: room.status, staffMail: room.staffMail, verdict: room.verdict ? JSON.parse(room.verdict) : null,
       evidence: pins.map((p) => { const e = byId.get(p.evidenceId)!;
         // A specialism nobody holds is open to everyone, so solo players miss nothing.
         const lens = e.lens && (e.lens.role === me.role || !covered.has(e.lens.role)) ? e.lens : null;

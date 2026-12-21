@@ -180,13 +180,14 @@ def s20():
     lamp(1,[(1,1),(200,1),(232,0),(235,0)]); L('L_SKY').energy=E0['L_SKY']*.5
     shot(235,(FX,FY-.20,1.235),(FX,FY-.17,1.185),(FX,FY+.0,T),(FX,FY+.0,T),40,4,(FX,FY,T+.016),ex=-.35)
 TAG='One of them is lying about the time.'
+if SH[0]=='g': exec(open('film/plates.py').read())   # stills for the website
 KEY=os.environ.get('KEYS'); ring=(lambda *a,**k:None) if KEY else ring; globals()['s'+SH](); 
 if KEY and SH=='18':
     for n in ('L_FLASH','L_LAMP','L_POOL'): L(n).animation_data_clear()
     L('L_FLASH').energy=350; lamp(1.6)
 if SH[:2] in('01','04','18'): S.cycles.volume_step_rate=2 if hasattr(S.cycles,'volume_step_rate') else 1
 only_dust(SH in('01','04','05','06','07','11','12','14','18'))
-if SH!='13':
+if SH!='13' and 'PC2' in O:
     for o in O['PC2'].children_recursive: o.hide_render=True
 if SH!='20':
     for o in O['STAMP'].children_recursive: o.hide_render=True
@@ -200,6 +201,14 @@ for d in p.devices: d.use=d.type=='METAL'
 F=range(S.frame_start,S.frame_end+1)
 if FR!='all': F=[int(x) for x in FR.split(',') if x] if ',' in FR or '-' not in FR else range(int(FR.split('-')[0]),min(S.frame_end,int(FR.split('-')[1]))+1)
 S.render.image_settings.file_format='JPEG'; S.render.image_settings.quality=95; os.makedirs(OUT,exist_ok=True); import time
+if SH[0]=='g' and os.environ.get('TILES'):   # large stills in overlapping tiles, to stay inside 8 GB
+    NX,NY=map(int,os.environ['TILES'].split('x')); S.render.use_border=S.render.use_crop_to_border=True; S.render.image_settings.quality=98; S.frame_set(1); W_=S.render.resolution_x*PC//100; H_=S.render.resolution_y*PC//100; ov=24
+    for j in range(NY):
+        for i in range(NX):
+            x0,x1=max(0,W_*i//NX-ov),min(W_,W_*(i+1)//NX+ov); y0,y1=max(0,H_*j//NY-ov),min(H_,H_*(j+1)//NY+ov); fp=f'{OUT}/{SH}_{x0}_{y0}_{x1}_{y1}.png'
+            if os.path.exists(fp): continue
+            S.render.image_settings.file_format='PNG'; S.render.border_min_x,S.render.border_max_x,S.render.border_min_y,S.render.border_max_y=x0/W_,x1/W_,y0/H_,y1/H_; S.render.filepath=os.path.abspath(fp); t=time.time(); bpy.ops.render.render(write_still=True); print('FRAME',SH,fp.split('/')[-1],round(time.time()-t,1),flush=True)
+    F=[]
 for f in F:
     fp=f'{OUT}/{SH}_{f:04d}.jpg'
     if os.path.exists(fp) and FR=='all': continue

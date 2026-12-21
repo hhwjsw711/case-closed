@@ -23,3 +23,11 @@ The repository is public, so a player can read the ending here. The running game
 
 ## The room
 `art/room.py` renders the office in Blender Cycles. The evidence is live HTML placed in the plate's coordinates, so it stays sharp, selectable and keyboard-accessible. `src/Stage.tsx` is the camera.
+
+## The demo and the tutorial
+Both are the same `Guide` (`src/Guide.tsx`) given different steps (`src/tours.ts`). A step points at a live element and finishes when the backend state or a client event shows the action really happened, so it cannot advance on a pretend result.
+
+The demo opens an ordinary room with `demo: true`, which pins one extra paper and silences the first telephone call. The second monitor is an iframe of the same app with its own token (`src/Demo.tsx`), so what it shows arrives through Convex like any other player. The closing record reads the room's own rows: sessions, papers, threads, the `ms` stored with each terminal run and answer, and the errand's status.
+
+## The film
+Convex static hosting does not answer byte-range requests, so a plain video element could not seek. `src/Film.tsx` downloads the file whole, shows the progress, and plays it from memory.

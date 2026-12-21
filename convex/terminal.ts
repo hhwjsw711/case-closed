@@ -18,7 +18,7 @@ export const run = mutation({ args: { ...session, command: v.string() }, handler
   await ctx.scheduler.runAfter(0, internal.sandbox.exec, { id, roomId: a.roomId, command, sandboxId: room.sandboxId });
 } });
 export const done = internalMutation({ args: { id: v.id("terminal"), roomId: v.id("rooms"), output: v.string(), engine: v.union(v.literal("daytona"), v.literal("reader")), command: v.string(), sandboxId: v.optional(v.string()) }, handler: async (ctx, a) => {
-  await ctx.db.patch(a.id, { status: "done", engine: a.engine, output: (a.engine === "reader" ? read(a.command) : a.output).slice(0, 8000) });
+  const row = await ctx.db.get(a.id); await ctx.db.patch(a.id, { status: "done", engine: a.engine, ms: row ? Math.round(Date.now() - row._creationTime) : undefined, output: (a.engine === "reader" ? read(a.command) : a.output).slice(0, 8000) });
   await ctx.db.patch(a.roomId, { sandboxId: a.sandboxId }); } });
 export const files = internalQuery({ args: {}, handler: async () => CASE_FILES });
 

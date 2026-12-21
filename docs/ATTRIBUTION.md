@@ -6,4 +6,6 @@
 | Special Elite | Fontsource | Apache-2.0 |
 | Caveat, Courier Prime, Old Standard TT, Oswald, VT323 | Fontsource | OFL-1.1 |
 
+The office plates in `public/room/` and `public/film/` are rendered from the same Blender scene as the film (`film/plates.py`). Its third-party models and textures are listed in [film/ASSETS.md](../film/ASSETS.md).
+
 Everything else is original to this project: the computer, telephone, papers, photographs and silhouettes (`art/`), all sound (synthesised in `src/audio.ts`), the case, characters and websites. The maker's name on the cassette recorder model was painted out.

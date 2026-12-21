@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 const watch = (p: Page) => { const errs: string[] = []; p.on("pageerror", (e) => errs.push(String(e))); p.on("console", (m) => { if (m.type() === "error" && !/401|404/.test(m.text())) errs.push(m.text()); }); return errs; };
-async function open(p: Page, name: string, url = "/") { await p.goto(url); await p.click(".begin"); await p.click(".cord"); await p.fill("#signature", name); if (url === "/") await p.click("text=Open the case"); else await p.click(".slip button"); await expect(p.locator(".pinned").first()).toBeVisible(); return (await p.locator(".casetag").innerText()).match(/Case (\w{6})/)![1]; }
+const seasoned = (p: Page) => p.addInitScript(() => { try { localStorage.setItem("cc.tour", "done"); } catch { /* the in-game Web runs in a sandboxed frame */ } });
+async function open(p: Page, name: string, url = "/") { await seasoned(p); await p.goto(url); if (url === "/") await p.click(".hero .stampit"); await p.fill("#signature", name); if (url === "/") await p.click(".folder .stampbtn"); else await p.click(".slip button"); await expect(p.locator(".pinned").first()).toBeVisible(); return (await p.locator(".casetag").innerText()).match(/Case (\w{6})/)![1]; }
 const back = (p: Page) => p.locator(".back").click();
 const hold = async (p: Page, id: string) => { const e = p.locator(`[data-ev="${id}"]`); await e.focus(); await p.keyboard.press("Enter"); await expect(p.getByRole("dialog")).toBeVisible(); };
 const onBoard = (p: Page, id: string) => expect(p.locator(`[data-ev="${id}"]`)).toHaveCount(1, { timeout: 15_000 });
@@ -51,7 +52,7 @@ test("one detective solves the whole case", async ({ page: p }) => {
     await file([["Conrad Pell", "shoes"], ["1:40, before the clocks went back", "gauge_log"], ["It was stamped an hour later, in the second 1:46", "till_roll"], ["She was going to expose the forged sea trials", "speech"], ["The keeper was paid to put the lamp out", "st_crewe"], ["Alive, at the Lantern Guest House", "st_rennie"]]);
     await expect(p.locator(".bigstamp")).toHaveText("Case closed"); await expect(p.locator(".verdict")).toContainText("100 per cent"); await p.screenshot({ path: "test-results/verdict-right.png" });
   });
-  await p.click("text=Leave the office"); await expect(p.locator(".returns button")).toHaveCount(1); expect(errs).toEqual([]);
+  await p.click("text=Leave the office"); await p.click(".hero .resume"); await expect(p.locator(".bigstamp")).toHaveText("Case closed"); expect(errs).toEqual([]);
 });
 
 test("two detectives share one board, live", async ({ browser }) => {
@@ -71,7 +72,30 @@ test("two detectives share one board, live", async ({ browser }) => {
 });
 
 test("bad case numbers, missing names and lost files are handled", async ({ page: p }) => {
-  await p.goto("/"); await p.click(".begin"); await p.click(".cord"); await p.click("text=Open the case"); await expect(p.locator(".err")).toContainText("Sign your name"); await p.fill("#signature", "<b>Eve</b>"); await p.fill('[aria-label="Case number"]', "ZZZZZZ"); await p.click(".slip button"); await expect(p.locator(".err")).toContainText("No case has that number");
-  const code = await (async () => { await p.click("text=Open the case"); await expect(p.locator(".pinned").first()).toBeVisible(); return (await p.locator(".casetag").innerText()).match(/Case (\w{6})/)![1]; })(); await expect(p.locator(".people")).toContainText("<b>Eve</b>");
-  await p.evaluate(() => localStorage.setItem("cc.token", "0".repeat(64))); await p.goto(`/?case=${code}`); await expect(p.locator(".lost")).toContainText("not in the cabinet", { timeout: 15_000 }); await p.locator(".lost button").click(); await expect(p.locator(".folder, .begin").first()).toBeVisible();
+  await seasoned(p); await p.goto("/"); await p.click(".hero .stampit"); await p.click(".folder .stampbtn"); await expect(p.locator(".err")).toContainText("Sign your name"); await p.fill("#signature", "<b>Eve</b>"); await p.fill('[aria-label="Case number"]', "ZZZZZZ"); await p.click(".slip button"); await expect(p.locator(".err")).toContainText("No case has that number");
+  const code = await (async () => { await p.click(".folder .stampbtn"); await expect(p.locator(".pinned").first()).toBeVisible(); return (await p.locator(".casetag").innerText()).match(/Case (\w{6})/)![1]; })(); await expect(p.locator(".people")).toContainText("<b>Eve</b>");
+  await p.evaluate(() => localStorage.setItem("cc.token", "0".repeat(64))); await p.goto(`/?case=${code}`); await expect(p.locator(".lost")).toContainText("not in the cabinet", { timeout: 15_000 }); await p.locator(".lost button").click(); await expect(p.locator(".folder, .hero").first()).toBeVisible();
+});
+
+const guide = (p: Page, title: string, timeout = 45_000) => expect(p.locator(".guide h3")).toHaveText(title, { timeout });
+test("the demo runs for real, start to finish", async ({ page: p }) => {
+  test.setTimeout(120_000); const errs = watch(p); await p.goto("/"); await p.click(".hero >> text=Try the demo"); await guide(p, "Two detectives, one board"); await expect(p.locator(".people li")).toHaveCount(2, { timeout: 20_000 });
+  const twin = p.frameLocator(".twin iframe").locator('[data-ev="watch"]'); await expect(twin).toBeVisible(); await p.waitForTimeout(1500); const was = await twin.evaluate((e) => (e as HTMLElement).style.top); const w = (await p.locator('[data-ev="watch"]').boundingBox())!; await p.mouse.move(w.x + 60, w.y + 80); await p.mouse.down(); await p.mouse.move(w.x + 60, w.y + 200, { steps: 10 }); await p.mouse.up(); await expect.poll(() => twin.evaluate((e) => (e as HTMLElement).style.top)).not.toBe(was);
+  await guide(p, "Make the argument"); await hold(p, "chit"); await p.locator(".pick select").first().selectOption("watch"); await p.click(".put"); await expect(p.frameLocator(".twin iframe").locator(".threads g")).toHaveCount(1);
+  await guide(p, "Ask the machine"); await p.click("text=To the terminal"); await p.click("text=Run it"); await guide(p, "00:40 UTC"); await expect(p.locator(".shell")).toContainText("1998-10-25 00:40"); await p.click("text=Pin the line");
+  await guide(p, "Now lean on somebody"); await p.click("text=To the tape recorder"); await p.click("text=Show him the log"); await guide(p, "He talked"); await p.click("text=Show me the record"); await expect(p.locator(".record")).toContainText("2 sessions"); await expect(p.locator(".record")).toContainText("Not sent");
+  await p.click(".record >> text=Stay at this desk"); await expect(p.locator(".record")).toHaveCount(0); expect(errs).toEqual([]);
+});
+for (const [w, h] of [[1440, 810], [390, 844]]) test(`a first case teaches itself at ${w} wide, once`, async ({ browser }) => {
+  test.setTimeout(120_000); const p = await (await browser.newContext({ viewport: { width: w, height: h }, reducedMotion: "reduce" })).newPage(); const errs = watch(p); await p.goto("/"); await p.click(".hero .stampit"); await p.fill("#signature", "Hart"); await p.click(".folder .stampbtn");
+  await guide(p, "Start at the board"); await p.locator(".boardspot").focus(); await p.keyboard.press("Enter"); await guide(p, "Pick up a paper"); await hold(p, "chit"); await guide(p, "Read the margin"); await p.click(".guide .stampit"); await guide(p, "Run a thread"); await hold(p, "chit"); await p.locator(".pick select").first().selectOption("watch"); await p.click(".put");
+  await guide(p, "Somebody is ringing"); await p.click(".guide .stampit"); await p.click("text=Pick up", { timeout: 15_000 }); await guide(p, "Put someone in the chair"); await p.click(".guide .stampit"); await p.locator(".lineup button").nth(1).click(); await p.fill(".transcript textarea, .transcript form input", "Where were you at 1:40?"); await p.click(".transcript form button");
+  await guide(p, "Wake the machine"); await p.click(".guide .stampit"); await p.locator(".chips button").first().click(); await guide(p, "The case is yours"); await p.click("text=Get to work"); await expect(p.locator(".guide")).toHaveCount(0); await p.reload(); await expect(p.locator(".pinned").first()).toBeVisible(); await p.waitForTimeout(800); await expect(p.locator(".guide")).toHaveCount(0);
+  await p.getByRole("button", { name: /manual/i }).first().click(); await p.click("text=Show me round again"); await guide(p, "Start at the board"); await p.click("text=End the tour"); await expect(p.locator(".guide")).toHaveCount(0); expect(errs).toEqual([]);
+});
+test("the film loads whole, plays, seeks and hands over to the case", async ({ page: p }) => {
+  const errs = watch(p); await p.goto("/"); await p.click(".hero >> text=Watch the film"); const v = p.locator(".film video"); await expect(v).toBeVisible({ timeout: 20_000 }); await expect.poll(() => v.evaluate((e: HTMLVideoElement) => e.currentTime)).toBeGreaterThan(.5); await p.locator(".threadline input").focus(); await v.evaluate((e: HTMLVideoElement) => { e.currentTime = e.duration - .4; }); await expect(p.locator(".after")).toBeVisible(); await p.click(".after .stampit"); await expect(p.locator(".folder")).toBeVisible(); expect(errs).toEqual([]);
+});
+test("a dead line says so and recovers", async ({ page: p }) => {
+  await p.goto("/"); await expect(p.locator(".hero")).toBeVisible(); await p.waitForTimeout(800); await p.context().setOffline(true); await p.click(".hero >> text=Try the demo"); await expect(p.locator(".say .err")).toContainText("No line to the office", { timeout: 40_000 }); await p.context().setOffline(false); await expect(p.locator(".pinned").first()).toBeVisible({ timeout: 30_000 });
 });
