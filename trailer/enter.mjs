@@ -1,0 +1,2 @@
+import { BASE } from "./rec.mjs"; // straight to the board, without the opening
+export async function enter(p, name, code) { await p.addInitScript(() => sessionStorage.setItem("cc.seen", "1")); await p.goto(code ? `${BASE}/?case=${code}` : BASE); await p.fill("#signature", name); await p.click(code ? ".slip button" : "text=Open the case"); await p.locator(".pinned").first().waitFor(); await p.waitForTimeout(1500); return (await p.locator(".casetag").innerText()).match(/Case (\w{6})/)[1]; }

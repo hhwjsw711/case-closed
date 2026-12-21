@@ -1,0 +1,4 @@
+import { launch, page, roll } from "./rec.mjs"; import { enter } from "./enter.mjs";
+const b = await launch(); const p = await page(b); await enter(p, "Hart"); await p.click(".s-file"); await p.waitForTimeout(600); await p.addStyleTag({ content: "#ptr{opacity:0}" });
+const n = await p.locator("fieldset").count(); for (let i = 0; i < n; i++) await p.locator("fieldset").nth(i).locator("input[type=radio]").first().check();
+await p.click("text=Sign and close the case"); await p.locator(".clockface").waitFor(); await p.waitForFunction(() => document.querySelector(".clockface").textContent.includes("01:59"), null, { timeout: 40000 }); const s = await roll(p, "reel"); await p.waitForFunction(() => document.querySelector(".clockface").textContent.includes("01:00"), null, { timeout: 9000 }); s.mark("turn"); await p.waitForTimeout(3600); await s(); await b.close();

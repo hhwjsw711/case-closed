@@ -6,6 +6,10 @@ A detective game for one to six people around one corkboard. Port Merrow, Octobe
 
 ![The shared board](docs/screenshots/board.jpg)
 
+## The film
+
+**[Watch the one-minute film](trailer/case-closed-film.mp4)** (sound on). An original short made in Blender for this project, with an original score. How it was made: [film/TREATMENT.md](film/TREATMENT.md), [film/ASSETS.md](film/ASSETS.md).
+
 ## Play
 
 Open the case, sign your name, and send the case number to a colleague. Everything on the desk works: the board, the terminal, the telephone, the tape recorder, the notebook. When you know what happened, close the case. It can be solved by reasoning alone. **[docs/CASE_BIBLE.md](docs/CASE_BIBLE.md) contains the full solution.**

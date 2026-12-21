@@ -62,7 +62,7 @@ test("two detectives share one board, live", async ({ browser }) => {
   await a.mouse.move(from.x + 60, from.y + 50); await a.mouse.down(); await a.mouse.move(from.x + 60, from.y + 190, { steps: 10 }); await a.mouse.up(); await expect.poll(async () => (await other.boundingBox())!.y - was.y).toBeGreaterThan(110);
   const pin = (await a.locator('[data-ev="chit"] .pin').boundingBox())!, w = (await a.locator('[data-ev="watch"]').boundingBox())!; await a.mouse.move(pin.x + 7, pin.y + 7); await a.mouse.down(); await a.mouse.move(w.x + 70, w.y + 90, { steps: 10 }); await a.mouse.up(); await expect(b.locator(".threads g")).toHaveCount(1);
   const mid = await a.evaluate(() => { const q = document.querySelector<SVGPathElement>(".t-hit")!, m = q.getScreenCTM()!, at = q.getPointAtLength(q.getTotalLength() * .5); return { x: at.x * m.a + m.e, y: at.y * m.d + m.f }; }); await a.mouse.click(mid.x, mid.y);
-  await a.fill(".tag input", "six minutes apart"); await a.keyboard.press("Enter"); await expect(b.locator(".tag")).toContainText("six minutes apart");
+  await expect(a.locator(".tag input")).toBeFocused(); await a.keyboard.type("six minutes apart"); await a.keyboard.press("Enter"); await expect(b.locator(".tag")).toContainText("six minutes apart");
   await b.click(".pad"); await b.locator(".sticky").click(); await b.fill(".sticky textarea", "Which 1:40?"); await b.keyboard.press("Enter"); await expect(a.locator(".sticky")).toContainText("Which 1:40?");
   await a.screenshot({ path: "test-results/board-shared.png" });
   await b.locator(".tag button").click(); await b.click(".tag >> text=Cut"); await expect(a.locator(".threads g")).toHaveCount(0);

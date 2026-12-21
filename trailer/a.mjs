@@ -1,0 +1,6 @@
+import { launch, page, glide, spot, press, type, roll, BASE } from "./rec.mjs";
+const b = await launch(); const p = await page(b); await p.goto(BASE); await p.waitForTimeout(1500); await p.evaluate(() => document.fonts.ready.then(() => 0));
+await p.click(".begin"); await p.mouse.move(1262, 719); p.at = { x: 1262, y: 719 }; await p.addStyleTag({ content: "#ptr{opacity:0;transition:opacity .3s}" }); let s = await roll(p, "open"); s.mark("lines"); await p.waitForTimeout(9800);
+await p.addStyleTag({ content: "#ptr{opacity:1!important}" }); await glide(p, await spot(p.locator(".cord"), .5, .4), 700); s.mark("cord"); await p.mouse.down(); await p.mouse.up(); await p.waitForTimeout(2600);
+await press(p, p.locator("#signature"), 700); await type(p, "I. Hart", 95); await p.waitForTimeout(250); s.mark("open"); await press(p, p.locator("text=Open the case"), 600); await p.waitForSelector(".pinned"); s.mark("room"); await p.waitForTimeout(3200); s.mark("board"); await press(p, p.locator(".boardspot"), 600, .5, .3); await p.waitForTimeout(2200);
+s.mark("watch"); await press(p, p.locator('[data-ev="watch"]'), 700, .5, .55); await p.waitForTimeout(1200); await glide(p, { x: 600, y: 280 }, 400); await p.mouse.click(600, 280); s.mark("zoom"); await p.waitForTimeout(2400); await s(); await b.close();

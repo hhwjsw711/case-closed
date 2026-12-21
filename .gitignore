@@ -7,3 +7,21 @@ dist
 test-results
 playwright-report
 .DS_Store
+
+# Cut to a commercial recording we have no licence for; never publish
+trailer/private/
+
+# Film working files
+film/frames/
+film/seg/
+film/prev/
+film/office.blend1
+film/keys.json
+film/join.txt
+__pycache__/
+# Large local copies and inputs that film/fetch.py and film/papers.mjs recreate
+trailer/case-closed-film-master.mp4
+trailer/case-closed-trailer*.mp4
+film/assets/
+film/tex/scr_*/
+film/office.blend

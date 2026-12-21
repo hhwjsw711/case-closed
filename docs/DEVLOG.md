@@ -27,6 +27,8 @@
 - One of the public test runs failed to drop a till-roll scrap in its slot. Not reproduced in 70 further drags. The drop position is now checked on release, and interrupted touch drags are cleaned up.
 - On phones the terminal and interviews could not be reached.
 
+- A new thread's label box lost focus on release of the mouse, so typing went nowhere. It now keeps focus.
+
 ## Known issues
 - `spectrum-ts` brings in 23 moderate npm advisories through its link-preview dependency (`css-what`). It runs only on the server and we do not use link previews. The offered fix is a breaking downgrade.
 - Voices fall back to scripted lines, marked "from the file", when no model answers.
