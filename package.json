@@ -1,0 +1,47 @@
+{
+  "name": "case-closed",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "dev": "vite --port 5178",
+    "backend": "convex dev",
+    "build": "tsc -b && vite build",
+    "typecheck": "tsc -b && tsc -p convex --noEmit",
+    "test": "vitest run",
+    "e2e": "playwright test"
+  },
+  "dependencies": {
+    "@convex-dev/ai-sdk-provider": "^0.3.1",
+    "@convex-dev/rate-limiter": "^0.5.0",
+    "@convex-dev/static-hosting": "^0.2.2",
+    "@daytona/sdk": "^2.17.0",
+    "@fontsource/caveat": "^5.3.1",
+    "@fontsource/courier-prime": "^5.3.1",
+    "@fontsource/old-standard-tt": "^5.3.1",
+    "@fontsource/oswald": "^5.3.1",
+    "@fontsource/special-elite": "^5.3.1",
+    "@fontsource/vt323": "^5.3.1",
+    "ai": "^7.1.16",
+    "anchorbrowser": "^1.0.0",
+    "convex": "^1.52.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "spectrum-ts": "^12.18.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@edge-runtime/vm": "^5.0.0",
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "convex-test": "^0.0.76",
+    "oxlint": "^1.98.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.4",
+    "vitest": "^5.1.2"
+  }
+}

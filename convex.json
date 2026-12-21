@@ -1,0 +1,1 @@
+{ "node": { "nodeVersion": "22", "externalPackages": ["@daytona/sdk", "spectrum-ts", "anchorbrowser"] } }

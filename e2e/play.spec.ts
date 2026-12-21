@@ -1,0 +1,77 @@
+import { expect, test, type Page } from "@playwright/test";
+const watch = (p: Page) => { const errs: string[] = []; p.on("pageerror", (e) => errs.push(String(e))); p.on("console", (m) => { if (m.type() === "error" && !/401|404/.test(m.text())) errs.push(m.text()); }); return errs; };
+async function open(p: Page, name: string, url = "/") { await p.goto(url); await p.click(".begin"); await p.click(".cord"); await p.fill("#signature", name); if (url === "/") await p.click("text=Open the case"); else await p.click(".slip button"); await expect(p.locator(".pinned").first()).toBeVisible(); return (await p.locator(".casetag").innerText()).match(/Case (\w{6})/)![1]; }
+const back = (p: Page) => p.locator(".back").click();
+const hold = async (p: Page, id: string) => { const e = p.locator(`[data-ev="${id}"]`); await e.focus(); await p.keyboard.press("Enter"); await expect(p.getByRole("dialog")).toBeVisible(); };
+const onBoard = (p: Page, id: string) => expect(p.locator(`[data-ev="${id}"]`)).toHaveCount(1, { timeout: 15_000 });
+
+test("one detective solves the whole case", async ({ page: p }) => {
+  test.setTimeout(150_000); const errs = watch(p); await open(p, "Imogen Hart");
+  await test.step("torn till roll", async () => {
+    await p.click(".boardspot"); await hold(p, "envelope"); await p.click("text=Tape it together"); await expect(p.locator(".torn")).toContainText("do not meet");
+    const first = p.locator(".torn li").first(), lastBox = (await p.locator(".torn li").nth(5).boundingBox())!, box = (await first.boundingBox())!; const moved = await first.innerText();
+    await p.mouse.move(box.x + 90, box.y + 25); await p.mouse.down(); await p.mouse.move(box.x + 90, lastBox.y + 25, { steps: 12 }); await p.mouse.up(); await expect(p.locator(".torn li").nth(5)).toHaveText(moved);
+    for (let want = 0; want < 6; want++) for (let i = 0; i < 6; i++) { const all = await p.locator(".torn li").allInnerTexts(); const at = all.findIndex((x) => x.startsWith(String(4416 + want))); if (at === want) break; await p.locator(".torn li").nth(at).focus(); await p.keyboard.press("ArrowUp"); }
+    await p.click("text=Tape it together"); await onBoard(p, "till_roll"); await expect(p.getByRole("dialog")).toContainText("4421"); await p.keyboard.press("Escape"); await back(p);
+  });
+  await test.step("telephone", async () => {
+    await expect(p.locator(".s-phone")).toContainText("ringing", { timeout: 12_000 }); await p.waitForTimeout(5000); await p.click(".s-phone");
+    for (let i = 0; i < 2; i++) { const b = p.locator("text=Pick up"); if (!(await b.isVisible().catch(() => false))) { await back(p); await p.click(".s-phone"); } await b.click(); await expect(p.locator("blockquote p")).not.toBeEmpty(); }
+    await back(p); await onBoard(p, "shoes");
+  });
+  await test.step("terminal", async () => {
+    await p.click(".s-terminal"); const run = async (c: string, says: RegExp) => { await p.fill(".shell textarea", c); await p.keyboard.press("Enter"); await expect(p.locator(".shell div").last()).toContainText(says, { timeout: 30_000 }); };
+    await run("cat lamp.log", /SWITCHED OFF/); await run("pin lamp.log 02:00", /steady then/); await run("pin lamp.log 00:18", /PRINTED/); await run("pin door.log 00:21", /PRINTED/); await run("pin gauge.csv 00:40", /PRINTED/); await run("pin exchange.log 00:12", /PRINTED/);
+  });
+  await test.step("the 1998 web", async () => {
+    await p.click("text=WorldGate"); const f = p.frameLocator("iframe"); const go = async (t: string | RegExp) => f.getByRole("link", { name: t }).first().click(); const print = async (id: string) => { await p.click("text=Print page"); await expect(p.locator(".bar b")).toContainText("Printed"); await expect.poll(() => p.locator(`[data-ev="${id}"]`).count()).toBe(1); }; const dir = () => p.click("text=Directory");
+    await p.click("text=Print page"); await expect(p.locator(".bar b")).toContainText("Nothing here");
+    await go("~omarsh"); await expect(p.locator(".url")).toContainText("omarsh"); await print("homepage"); await dir();
+    await go(/Harbour Authority/); await go(/clock/i); await expect(p.locator(".url")).toContainText("harbour-clocks"); await print("clock_notice"); await dir(); await go(/Harbour Authority/); await go(/set of the flood/i); await expect(p.locator(".url")).toContainText("harbour-tides"); await print("tide_table"); await dir();
+    await go(/Lantern/); await go(/kitchen/i); await expect(p.locator(".url")).toContainText("lantern-kitchen"); await print("guest_board"); await dir();
+    await f.locator("input").first().fill("kittiwake"); await f.getByRole("button", { name: "Search" }).click(); await expect(f.locator("body")).toContainText("pages for"); await dir();
+    await go(/Halcyon/); await go(/staff/i); await f.locator("input[name=user]").fill("omarsh"); await f.locator("input[name=pass]").fill("wrong"); await f.locator("form button").click(); await expect(f.locator("body")).toContainText("not known");
+    await f.locator("input[name=user]").fill("omarsh"); await f.locator("input[name=pass]").fill("Kittiwake"); await f.locator("form button").click(); await expect(f.locator("h1")).toContainText("Mail for omarsh");
+    const inbox = await f.locator("a").evaluateAll((a) => a.map((x) => x.textContent)); expect(inbox.length).toBeGreaterThan(2);
+    for (const [t, id] of [[/badge/, "badge_mail"], [/trial|ledger|cost|figure/i, "ledger"], [/monday/i, "cipher"]] as const) { await go(t); await expect(p.locator(".url")).toContainText(/badge|ledger|monday/); await print(id); await f.getByRole("link", { name: "Inbox" }).click(); await expect(f.locator("h1")).toContainText("Mail for omarsh"); }
+    await back(p);
+  });
+  await test.step("cipher", async () => { await p.click(".boardspot"); await hold(p, "cipher"); await p.fill(".cipher input", "HIGHWATER"); await p.click("text=Copy it out"); await expect(p.locator(".cipher")).toContainText("Nonsense"); await p.fill(".cipher input", "slackwater"); await p.click("text=Copy it out"); await onBoard(p, "speech"); await p.keyboard.press("Escape"); });
+  await test.step("a reload loses nothing", async () => { const n = await p.locator(".pinned").count(); await p.reload(); await expect(p.locator(".pinned")).toHaveCount(n); });
+  await test.step("interviews", async () => {
+    await p.click(".s-recorder");
+    for (const [who, ev, says] of [["Ansel Crewe", "lamp_log", "st_crewe"], ["Tobias Wren", "exchange_log", "st_wren"], ["Helene Aubry", "door_log", "st_aubry"], ["Conrad Pell", "lamp_log", "st_pell"], ["Judith Rennie", "guest_board", "st_rennie"]]) {
+      await p.locator(".lineup button", { hasText: who }).click(); await p.locator(".transcript select").selectOption(ev); await p.click(".transcript form button"); await expect(p.locator(".them").last()).toBeVisible(); await expect(p.locator(".hiss")).toHaveCount(0, { timeout: 30_000 }); await expect.poll(() => p.locator(`[data-ev="${says}"]`).count(), { timeout: 15_000 }).toBe(1); await back(p); await p.waitForTimeout(2500); }
+    await back(p);
+  });
+  await test.step("wrong accusation, then the right one", async () => {
+    const file = async (a: [string, string][]) => { await p.click(".s-file"); for (const [i, [label, ev]] of a.entries()) { const q = p.locator("fieldset").nth(i); await q.getByLabel(label, { exact: true }).check(); await q.locator("select").selectOption(ev); } await p.fill(".theory textarea", "The hour happened twice."); await p.click("text=Sign and close the case"); await expect(p.locator(".verdict")).toBeVisible(); };
+    await file([["Tobias Wren", "door_log"], ["1:40, after the clocks went back", "watch"], ["Nothing. It is genuine and it clears him", "chit"], ["She found out about the stolen drawings", "st_wren"], ["The lamp failed", "lamp_log"], ["At the bottom of the harbour", "ladder"]]);
+    await expect(p.locator(".bigstamp")).toHaveText("The wrong story"); await expect(p.locator(".verdict")).toContainText("It was Conrad Pell"); await p.screenshot({ path: "test-results/verdict-wrong.png" }); await p.click("text=Reopen the file");
+    await file([["Conrad Pell", "shoes"], ["1:40, before the clocks went back", "gauge_log"], ["It was stamped an hour later, in the second 1:46", "till_roll"], ["She was going to expose the forged sea trials", "speech"], ["The keeper was paid to put the lamp out", "st_crewe"], ["Alive, at the Lantern Guest House", "st_rennie"]]);
+    await expect(p.locator(".bigstamp")).toHaveText("Case closed"); await expect(p.locator(".verdict")).toContainText("100 per cent"); await p.screenshot({ path: "test-results/verdict-right.png" });
+  });
+  await p.click("text=Leave the office"); await expect(p.locator(".returns button")).toHaveCount(1); expect(errs).toEqual([]);
+});
+
+test("two detectives share one board, live", async ({ browser }) => {
+  const mk = async () => { const c = await browser.newContext({ viewport: { width: 1440, height: 810 }, reducedMotion: "reduce" }); return c.newPage(); }; const [a, b] = await Promise.all([mk(), mk()]); const errs = [...watch(a), ...watch(b)];
+  const code = await open(a, "Hart"); await open(b, "Okoro", `/?case=${code}`); await expect(a.locator(".people li")).toHaveCount(2); await expect(b.locator(".people")).toContainText("Hart");
+  await a.click(".boardspot"); await b.click(".boardspot"); await expect(a.locator(".people")).toContainText("the board"); await a.waitForTimeout(300);
+  const chit = a.locator('[data-ev="chit"]'), other = b.locator('[data-ev="chit"]'); const from = (await chit.boundingBox())!, was = (await other.boundingBox())!;
+  await a.mouse.move(from.x + 60, from.y + 50); await a.mouse.down(); await a.mouse.move(from.x + 60, from.y + 190, { steps: 10 }); await a.mouse.up(); await expect.poll(async () => (await other.boundingBox())!.y - was.y).toBeGreaterThan(110);
+  const pin = (await a.locator('[data-ev="chit"] .pin').boundingBox())!, w = (await a.locator('[data-ev="watch"]').boundingBox())!; await a.mouse.move(pin.x + 7, pin.y + 7); await a.mouse.down(); await a.mouse.move(w.x + 70, w.y + 90, { steps: 10 }); await a.mouse.up(); await expect(b.locator(".threads g")).toHaveCount(1);
+  const mid = await a.evaluate(() => { const q = document.querySelector<SVGPathElement>(".t-hit")!, m = q.getScreenCTM()!, at = q.getPointAtLength(q.getTotalLength() * .5); return { x: at.x * m.a + m.e, y: at.y * m.d + m.f }; }); await a.mouse.click(mid.x, mid.y);
+  await a.fill(".tag input", "six minutes apart"); await a.keyboard.press("Enter"); await expect(b.locator(".tag")).toContainText("six minutes apart");
+  await b.click(".pad"); await b.locator(".sticky").click(); await b.fill(".sticky textarea", "Which 1:40?"); await b.keyboard.press("Enter"); await expect(a.locator(".sticky")).toContainText("Which 1:40?");
+  await a.screenshot({ path: "test-results/board-shared.png" });
+  await b.locator(".tag button").click(); await b.click(".tag >> text=Cut"); await expect(a.locator(".threads g")).toHaveCount(0);
+  await a.locator(".back").click(); await a.click(".s-notebook"); await a.fill(".notebook input", "Meet me at the club"); await a.keyboard.press("Enter"); await b.locator(".back").click(); await b.click(".s-notebook"); await expect(b.locator(".notebook .lines")).toContainText("Meet me at the club");
+  await b.context().setOffline(true); await b.waitForTimeout(500); await a.fill(".notebook input", "Still there?"); await a.keyboard.press("Enter"); await b.context().setOffline(false); await expect(b.locator(".notebook .lines")).toContainText("Still there?", { timeout: 20_000 }); expect(errs).toEqual([]);
+});
+
+test("bad case numbers, missing names and lost files are handled", async ({ page: p }) => {
+  await p.goto("/"); await p.click(".begin"); await p.click(".cord"); await p.click("text=Open the case"); await expect(p.locator(".err")).toContainText("Sign your name"); await p.fill("#signature", "<b>Eve</b>"); await p.fill('[aria-label="Case number"]', "ZZZZZZ"); await p.click(".slip button"); await expect(p.locator(".err")).toContainText("No case has that number");
+  const code = await (async () => { await p.click("text=Open the case"); await expect(p.locator(".pinned").first()).toBeVisible(); return (await p.locator(".casetag").innerText()).match(/Case (\w{6})/)![1]; })(); await expect(p.locator(".people")).toContainText("<b>Eve</b>");
+  await p.evaluate(() => localStorage.setItem("cc.token", "0".repeat(64))); await p.goto(`/?case=${code}`); await expect(p.locator(".lost")).toContainText("not in the cabinet", { timeout: 15_000 }); await p.locator(".lost button").click(); await expect(p.locator(".folder, .begin").first()).toBeVisible();
+});
