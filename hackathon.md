@@ -11,15 +11,15 @@
 - **Partner stack:** convex, daytona, photon, anchorbrowser
 - **Convex features:** schema, indexes, queries, mutations, actions, HTTP actions, scheduled functions, realtime queries
 - **Auth:** none
-- **AI models:** anthropic/claude-haiku-5.5
+- **AI models:** gpt-6-luna
 - **Started:** 2026-12-21T07:44:22Z
-- **Last updated:** 2026-12-21T08:20:58Z
+- **Last updated:** 2026-12-21T08:48:49Z
 
 ## Partner evidence
 
 - **Convex:** realtime board, truth system, in-game websites, webhook, rate limits (`convex/schema.ts`, `convex/rooms.ts`, `convex/board.ts`, `convex/http.ts`)
 - **Daytona:** network-blocked sandbox behind the in-game terminal (`convex/sandbox.ts`)
-- **Photon:** opt-in iMessage calls from witnesses, signed webhook (`convex/wire.ts`, `convex/http.ts`)
+- **Photon:** opt-in iMessage calls from witnesses, signed webhook; wired in, off by default because it needs a dedicated line (`convex/wire.ts`, `convex/http.ts`)
 - **Anchor Browser:** browser agent that reads the in-game sites and pins evidence (`convex/legman.ts`)
 
 ## Log
@@ -30,3 +30,16 @@ suspects gated by server-side rules, two puzzles, a terminal, a 1998 Web, a
 telephone, and a judged accusation. Partner code is written but has not yet run
 against live services (`convex/`, `src/`). Added server and browser tests
 (`convex/game.test.ts`, `e2e/play.spec.ts`).
+
+### 2026-12-21 - 81efa3a
+Proved the Daytona terminal against the live service on a development
+deployment. Shell and Python run over the case logs, outbound network is
+refused, and long commands are cut off (`convex/sandbox.ts`,
+`e2e/live-daytona.mjs`).
+
+### 2026-12-21 - working tree
+Proved the Anchor Browser errand live on the same deployment. Corrected the
+status path and session parameter, after which the agent read the in-game sites
+and pinned two pieces of evidence (`convex/legman.ts`, `e2e/live-legman.mjs`).
+Suspects now speak through OpenAI, with the same server-side rules and scripted
+fallback (`convex/interrogate.ts`, `e2e/live-voices.mjs`).

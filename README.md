@@ -15,7 +15,7 @@ Open the case, sign your name, and send the case number to a colleague. Everythi
 | **Convex** | Shared board, presence, threads and notes in realtime; the truth system; scheduled telephone calls; the 1998 Web, served as HTTP actions; webhook; rate limiting; static hosting | `convex/` |
 | **Daytona** | The Gauge House terminal: real shell and Python over the case's logs, in a short-lived sandbox with no network | `convex/sandbox.ts` |
 | **Anchor Browser** | "Send the legman": a real browser reads the game's own 1998 sites and pins what it finds | `convex/legman.ts` |
-| **Photon** | Opt-in iMessage: you text the line first, then witnesses can ring your phone. STOP ends it | `convex/wire.ts`, `convex/http.ts` |
+| **Photon** | Built but switched off: opt-in iMessage calls from witnesses. It needs a dedicated line, so calls ring on the in-game telephone instead | `convex/wire.ts`, `convex/http.ts` |
 
 If a partner does not answer, the game says which one and carries on. See [docs/DEVLOG.md](docs/DEVLOG.md) for what has been verified live and what has not.
 

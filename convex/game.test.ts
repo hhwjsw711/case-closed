@@ -60,6 +60,15 @@ describe("interviews", () => {
     say = "Evening. Glass is falling."; await t.mutation(api.interrogate.ask, { ...s, suspect: "crewe", text: "Good evening" }); await settle(t); last = (await t.query(api.interrogate.tape, { ...s, suspect: "crewe" })).at(-1)!; expect(last).toMatchObject({ source: "model", text: say });
   });
 });
+describe("the OpenAI voice", () => {
+  it("speaks through OpenAI when its key is set, and falls back to the script when refused", async () => {
+    const t = make(); const { s } = await open(t); vi.stubEnv("OPENAI_API_KEY", "test-value"); let status = 200; const seen: string[] = [];
+    vi.stubGlobal("fetch", async (u: string, i: RequestInit) => { seen.push(u + String(i.body)); return new Response(JSON.stringify({ choices: [{ message: { content: "Evening. Glass is falling." } }] }), { status }); });
+    await t.mutation(api.interrogate.ask, { ...s, suspect: "crewe", text: "Good evening" }); await settle(t); expect((await t.query(api.interrogate.tape, { ...s, suspect: "crewe" })).at(-1)).toMatchObject({ source: "model", text: "Evening. Glass is falling." });
+    expect(seen[0]).toMatch(/^https:\/\/api\.openai\.com/); expect(seen[0]).not.toMatch(/fifty pounds|Harbour Club envelope/i);
+    status = 401; await t.mutation(api.interrogate.ask, { ...s, suspect: "crewe", text: "Good evening" }); await settle(t); expect((await t.query(api.interrogate.tape, { ...s, suspect: "crewe" })).at(-1)!.source).toBe("script");
+  });
+});
 describe("the whole case", () => {
   it("plays from the opening board to a perfect reconstruction, then reopens", async () => {
     const t = make(); const { s } = await open(t); await t.mutation(api.board.mendRoll, { ...s, order: [0, 1, 2, 3, 4, 5] }); await settle(t);
