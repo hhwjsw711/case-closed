@@ -6,7 +6,8 @@ import { CloseUp } from "./Stage";
 import { sfx } from "./audio";
 type Props = { session: Session; b: Board; onBack: () => void; oops: (e: unknown) => void };
 const useBottom = (dep: unknown) => { const r = useRef<HTMLDivElement>(null); useEffect(() => { r.current?.scrollTo({ top: 1e9 }); }, [dep]); return r; };
-const WEB = `${import.meta.env.VITE_CONVEX_SITE_URL}/api/web/`;
+// Always the same deployment as the client; .env.local's site address is for `vite dev` only.
+const WEB = `${(import.meta.env.VITE_CONVEX_SITE_URL && import.meta.env.DEV) ? import.meta.env.VITE_CONVEX_SITE_URL : import.meta.env.VITE_CONVEX_URL.replace(/\.convex\.cloud$/, ".convex.site")}/api/web/`;
 
 export function Terminal({ session, b, onBack }: Props) {
   const [tab, setTab] = useState<"disk" | "web" | "legman">("disk");

@@ -9,7 +9,7 @@ test("one detective solves the whole case", async ({ page: p }) => {
   test.setTimeout(150_000); const errs = watch(p); await open(p, "Imogen Hart");
   await test.step("torn till roll", async () => {
     await p.click(".boardspot"); await hold(p, "envelope"); await p.click("text=Tape it together"); await expect(p.locator(".torn")).toContainText("do not meet");
-    const first = p.locator(".torn li").first(), lastBox = (await p.locator(".torn li").nth(5).boundingBox())!, box = (await first.boundingBox())!; const moved = await first.innerText();
+    await p.evaluate(() => document.fonts.ready.then(() => 0)); const first = p.locator(".torn li").first(), lastBox = (await p.locator(".torn li").nth(5).boundingBox())!, box = (await first.boundingBox())!; const moved = await first.innerText();
     await p.mouse.move(box.x + 90, box.y + 25); await p.mouse.down(); await p.mouse.move(box.x + 90, lastBox.y + 25, { steps: 12 }); await p.mouse.up(); await expect(p.locator(".torn li").nth(5)).toHaveText(moved);
     for (let want = 0; want < 6; want++) for (let i = 0; i < 6; i++) { const all = await p.locator(".torn li").allInnerTexts(); const at = all.findIndex((x) => x.startsWith(String(4416 + want))); if (at === want) break; await p.locator(".torn li").nth(at).focus(); await p.keyboard.press("ArrowUp"); }
     await p.click("text=Tape it together"); await onBoard(p, "till_roll"); await expect(p.getByRole("dialog")).toContainText("4421"); await p.keyboard.press("Escape"); await back(p);

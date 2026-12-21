@@ -2,6 +2,8 @@
 
 A detective game for one to six people around one corkboard. Port Merrow, October 1998: an inventor vanishes on the night the clocks go back, and five people account for where they were at 1:40 in the morning.
 
+**Play it: [fine-crane-901.convex.site](https://fine-crane-901.convex.site)**
+
 ![The shared board](docs/screenshots/board.jpg)
 
 ## Play

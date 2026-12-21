@@ -3,23 +3,23 @@
 - **Project:** Case Closed
 - **Event:** Build Break
 - **What it does:** A realtime multiplayer detective game in which one to six players investigate a disappearance around a shared corkboard.
-- **Live app:** not deployed
-- **Repo:** none
-- **Frontend:** not deployed
-- **Convex deployment:** not deployed
+- **Live app:** https://fine-crane-901.convex.site
+- **Repo:** https://github.com/rdeepakpro/case-closed
+- **Frontend:** Convex static hosting
+- **Convex deployment:** https://fine-crane-901.convex.cloud
 - **Components:** @convex-dev/rate-limiter, @convex-dev/static-hosting
-- **Partner stack:** convex, daytona, photon, anchorbrowser
+- **Partner stack:** convex, daytona, anchorbrowser
 - **Convex features:** schema, indexes, queries, mutations, actions, HTTP actions, scheduled functions, realtime queries
 - **Auth:** none
 - **AI models:** gpt-6-luna
 - **Started:** 2026-12-21T07:44:22Z
-- **Last updated:** 2026-12-21T08:48:49Z
+- **Last updated:** 2026-12-21T08:57:27Z
 
 ## Partner evidence
 
 - **Convex:** realtime board, truth system, in-game websites, webhook, rate limits (`convex/schema.ts`, `convex/rooms.ts`, `convex/board.ts`, `convex/http.ts`)
 - **Daytona:** network-blocked sandbox behind the in-game terminal (`convex/sandbox.ts`)
-- **Photon:** opt-in iMessage calls from witnesses, signed webhook; wired in, off by default because it needs a dedicated line (`convex/wire.ts`, `convex/http.ts`)
+- **Photon (built, not active in the live app):** opt-in iMessage calls from witnesses, signed webhook; wired in, off by default because it needs a dedicated line (`convex/wire.ts`, `convex/http.ts`)
 - **Anchor Browser:** browser agent that reads the in-game sites and pins evidence (`convex/legman.ts`)
 
 ## Log
@@ -43,3 +43,6 @@ status path and session parameter, after which the agent read the in-game sites
 and pinned two pieces of evidence (`convex/legman.ts`, `e2e/live-legman.mjs`).
 Suspects now speak through OpenAI, with the same server-side rules and scripted
 fallback (`convex/interrogate.ts`, `e2e/live-voices.mjs`).
+Published the repository and the live app, then played the whole case through on
+the public deployment. Fixed the in-game web address, which had followed the
+test deployment (`src/Desk.tsx`).
