@@ -1,9 +1,9 @@
 import { useNoLine } from "./session";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Icon, Mark } from "./Icons";
 import { Film } from "./Film";
 import { past, type Past } from "./session";
-import { wake } from "./audio";
+import { audible, hear, hush, switchSound } from "./audio";
 type Go = { onOpen: () => void; onDemo: () => void; onReturn: (p: Past) => void; busy: boolean; err: string };
 const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 /** The front door. It is the first shot of the film, and the lamp is already coming on. */
@@ -11,12 +11,12 @@ export function Opening({ onOpen, onDemo, onReturn, busy, err }: Go) {
   const noLine = useNoLine(busy);
   const [lit, setLit] = useState(calm()), [film, setFilm] = useState(false), [down, setDown] = useState(false); const mine = past()[0];
   useEffect(() => { const t = setTimeout(() => setLit(true), 1500); return () => clearTimeout(t); }, []);
-  const roll = () => setFilm(true);
-  const ways = <div className="ways"><button className="stampit" onClick={onOpen}>Open the case</button><button className="ask" disabled={busy} onClick={onDemo}><Icon n="glass" /><span>{busy ? "Setting the room" : "Try the demo"}<small>two minutes, no sign-up</small></span></button><button className="ask" onClick={roll}><Icon n="play" /><span>Watch the film<small>one minute, sound on</small></span></button></div>;
+  const roll = () => setFilm(true); useEffect(() => { if (!film) return; hush(true); return () => hush(false); }, [film]);
+  const ways = <div className="ways"><button className="stampit" onClick={onOpen}>Open the case</button><button className="ask" disabled={busy} onClick={onDemo}><Icon n="glass" /><span>{busy ? "Setting the room" : "Try the demo"}<small>no sign-up</small></span></button><button className="ask" onClick={roll}><Icon n="play" /><span>Watch the film<small>1 min, sound on</small></span></button></div>;
   return <div className="opening" onScroll={(e) => setDown(e.currentTarget.scrollTop > innerHeight * .7)}>
-    <header className={`topbar ${down ? "down" : ""}`} inert={!down}><Mark /><nav><button onClick={roll}>Film</button><button disabled={busy} onClick={onDemo}>Demo</button><button className="stampit small" onClick={onOpen}>Open the case</button></nav></header>
+    <header className={`topbar ${down ? "down" : ""}`} inert={!down}><Mark /><nav><button onClick={roll}>Film</button><button disabled={busy} onClick={onDemo}>Demo</button><Sound /><button className="stampit small" onClick={onOpen}>Open the case</button></nav></header>
     <section className={`hero ${lit ? "lit" : ""}`}><div className="shotbox" aria-hidden><img src="/room/office-dark.jpg" alt="" /><img className="on" src="/room/office-lamp.jpg" alt="" /><Rain /></div>
-      <div className="say"><Mark /><h1>One of them is lying about the time.</h1><p>A detective game for one to six people around one evidence board. The suspects talk back. The computer runs. You decide what happened.</p>{ways}<p className="err" role="alert">{err || noLine}</p>
+      <Sound /><div className="say"><Mark /><h1>One of them is lying about the time.</h1><p>A detective game for one to six people around one evidence board. The suspects talk back. The computer runs. You decide what happened.</p>{ways}<p className="err" role="alert">{err || noLine}</p>
         {mine && <button className="resume" onClick={() => onReturn(mine)}>Back to your desk, case {mine.code}</button>}</div></section>
     <TwoHours />
     <section className="works"><h2>Everything on the desk works.</h2>
@@ -28,6 +28,8 @@ export function Opening({ onOpen, onDemo, onReturn, busy, err }: Go) {
     <footer className="credits"><p>Port Merrow and everyone in it are invented.</p><p><a href="https://github.com/rdeepakpro/case-closed" target="_blank" rel="noreferrer">Source and how it was made</a></p></footer>
     {film && <Film onClose={() => setFilm(false)} onPlay={() => { setFilm(false); onOpen(); }} />}</div>;
 }
+/** Music on or off. */
+function Sound() { const on = useSyncExternalStore(hear, audible); return <button className="sound" data-sound onClick={switchSound} aria-label={on ? "Turn sound off" : "Turn sound on"} title={on ? "Sound on" : "Sound off"}><Icon n={on ? "sound" : "mute"} /></button>; }
 const Words = ({ title, text, how }: { title: string; text: string; how: string }) => <div className="words"><h3>{title}</h3><p>{text}</p><p className="how">{how}</p></div>;
 const Shot = ({ cls, img, alt, ...w }: { cls: string; img: string; alt: string; title: string; text: string; how: string }) => <div className={`shotrow ${cls}`}><img src={img} alt={alt} loading="lazy" /><Words {...w} /></div>;
 /** The premise, in the visitor's hands: drag through the night and pass 1:40 twice. */

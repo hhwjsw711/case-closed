@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useMutation, useQuery } from "convex/react";
 import { api } from "../convex/_generated/api";
 import { why, type Session, useNoLine } from "./session";
@@ -7,7 +7,7 @@ import { Corkboard } from "./Board";
 import { Held } from "./Held";
 import { Interview, Notebook, Phone, Terminal } from "./Desk";
 import { CaseFile, Finale } from "./CaseFile";
-import { sfx, soundOn, toggleSound, wake } from "./audio";
+import { audible, hear, sfx, switchSound, toggleSound, wake } from "./audio";
 import { Icon } from "./Icons";
 import { Guide, type Place } from "./Guide";
 import { Manual } from "./Manual";
@@ -21,7 +21,7 @@ const SPOTS: { to: To; label: string; icon: string; box: [number, number, number
 const KEYS: Record<string, To> = { b: "board", t: "terminal", i: "recorder", p: "phone", n: "notebook", c: "file" };
 export function Room({ session, onLeave, onOpen, chair }: { session: Session; me: string; onLeave: () => void; onOpen: () => void; chair?: boolean }) {
   const b = useQuery(api.rooms.board, session); const people = useQuery(api.rooms.people, session); const calls = useQuery(api.wireData.calls, session); const beat = useMutation(api.rooms.beat), first = useMutation(api.wireData.firstCall), run = useMutation(api.terminal.run), ask = useMutation(api.interrogate.ask);
-  const [place, setPlace] = useState<Place>(chair ? "board" : "room"); const [held, setHeld] = useState<string | null>(null); const [over, setOver] = useState<"notebook" | "file" | null>(null); const [seat, setSeat] = useState<{ suspect: string; ev: string }>(); const [slip, setSlip] = useState(""); const [sound, setSound] = useState(soundOn()); const [manual, setManual] = useState(false); const [record, setRecord] = useState(false);
+  const [place, setPlace] = useState<Place>(chair ? "board" : "room"); const [held, setHeld] = useState<string | null>(null); const [over, setOver] = useState<"notebook" | "file" | null>(null); const [seat, setSeat] = useState<{ suspect: string; ev: string }>(); const [slip, setSlip] = useState(""); const sound = useSyncExternalStore(hear, audible); const [manual, setManual] = useState(false); const [record, setRecord] = useState(false);
   const [guide, setGuide] = useState<"" | "tour" | "demo">(""); const greeted = useRef(false);
   useEffect(() => { if (!b || greeted.current || chair) return; greeted.current = true; if (b.demo) { if (sessionStorage.getItem("cc.demo") !== session.roomId) { setPlace("board"); setGuide("demo"); } } else if (localStorage.getItem("cc.tour") !== "done") setGuide("tour"); }, [b, chair, session.roomId]);
   const say = useCallback((m: string) => { setSlip(m); }, []); const oops = useCallback((e: unknown) => say(why(e)), [say]);
@@ -32,7 +32,7 @@ export function Room({ session, onLeave, onOpen, chair }: { session: Session; me
   const ringing = calls?.calls.some((c) => !c.heard) && place !== "phone"; useEffect(() => { if (!ringing) return; sfx.ring(); const t = setInterval(sfx.ring, 5000); return () => clearInterval(t); }, [ringing]);
   const home = useCallback(() => { setSeat(undefined); setPlace("room"); }, []);
   const go = useCallback((to: To) => { wake(); sfx.paper(); setManual(false); setHeld(null); if (to === "notebook" || to === "file") setOver(to); else { setOver(null); setSeat(undefined); setPlace(to); } }, []);
-  useEffect(() => { if (chair) return; const k = (e: KeyboardEvent) => { if (e.metaKey || e.ctrlKey || e.altKey || manual || record || (e.target as HTMLElement).closest("input,textarea,select")) return; if (e.key === "Escape" && place === "board" && !held && !over) return setPlace("room"); if (over === "file" || over === "notebook") return; const to = KEYS[e.key.toLowerCase()]; if (to) { e.preventDefault(); go(to); } else if (e.key === "?") setManual(true); else if (e.key.toLowerCase() === "m") setSound(toggleSound()); }; addEventListener("keydown", k); return () => removeEventListener("keydown", k); }, [place, held, over, manual, record, chair, go]);
+  useEffect(() => { if (chair) return; const k = (e: KeyboardEvent) => { if (e.metaKey || e.ctrlKey || e.altKey || manual || record || (e.target as HTMLElement).closest("input,textarea,select")) return; if (e.key === "Escape" && place === "board" && !held && !over) return setPlace("room"); if (over === "file" || over === "notebook") return; const to = KEYS[e.key.toLowerCase()]; if (to) { e.preventDefault(); go(to); } else if (e.key === "?") setManual(true); else if (e.key.toLowerCase() === "m") toggleSound(); }; addEventListener("keydown", k); return () => removeEventListener("keydown", k); }, [place, held, over, manual, record, chair, go]);
   const noLine = useNoLine(false);
   const shut = b?.status === "closed"; useEffect(() => { if (shut) { setOver(null); setHeld(null); setGuide(""); setPlace("room"); } }, [shut]);
   const steps = useMemo(() => demo({ run: (command) => { run({ ...session, command }).catch(oops); }, ask: () => { ask({ ...session, suspect: "crewe", text: "Your book says the lamp burned all night. Explain this.", presented: "lamp_log" }).catch(oops); } }), [session.roomId]); // eslint-disable-line
@@ -49,7 +49,7 @@ export function Room({ session, onLeave, onOpen, chair }: { session: Session; me
     {place === "room" && <nav className="shelf" aria-label="On the desk"><button onClick={() => go("board")}><Icon n="board" />Board</button>{SPOTS.map((s) => <button key={s.to} className={`sh-${s.to} ${s.to === "phone" && ringing ? "ringing" : ""}`} onClick={() => go(s.to)}><Icon n={s.icon} />{s.to === "phone" && ringing ? "Ringing" : s.label.replace("The ", "").replace(/^./, (c) => c.toUpperCase())}</button>)}</nav>}
     {place === "terminal" && <Terminal session={session} b={b} onBack={home} oops={oops} />}{place === "recorder" && <Interview key={seat?.suspect ?? ""} session={session} b={b} onBack={home} oops={oops} first={seat} />}{place === "phone" && <Phone session={session} b={b} onBack={home} oops={oops} />}
     {place === "board" && !chair && <button className="back" onClick={home}>Step back</button>}
-    {!chair && <div className="corner"><button onClick={() => setManual(true)} title="Field manual (?)" aria-label="Field manual"><Icon n="manual" /><span>Manual</span></button><button onClick={() => setSound(toggleSound())} title="Sound (M)" aria-label={sound ? "Turn sound off" : "Turn sound on"}><Icon n={sound ? "sound" : "mute"} /></button>{place === "room" && <button onClick={onLeave} title="Leave the office" aria-label="Leave"><Icon n="leave" /></button>}</div>}
+    {!chair && <div className="corner"><button onClick={() => setManual(true)} title="Field manual (?)" aria-label="Field manual"><Icon n="manual" /><span>Manual</span></button><button data-sound onClick={switchSound} title="Sound (M)" aria-label={sound ? "Turn sound off" : "Turn sound on"}><Icon n={sound ? "sound" : "mute"} /></button>{place === "room" && <button onClick={onLeave} title="Leave the office" aria-label="Leave"><Icon n="leave" /></button>}</div>}
     {b.demo && !chair && <div className={place === "board" && !busy ? "" : "away"}><Twin code={b.code} /></div>}
     {ev && <Held key={ev.id} e={ev} b={b} session={session} onClose={() => setHeld(null)} onOpen={(id) => setHeld(id)} onAsk={(suspect, x) => { setHeld(null); setSeat({ suspect, ev: x }); setPlace("recorder"); }} />}
     {over === "notebook" && <Notebook session={session} onClose={() => setOver(null)} oops={oops} />}{over === "file" && <CaseFile b={b} session={session} onClose={() => setOver(null)} />}

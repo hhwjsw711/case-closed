@@ -5,7 +5,7 @@ import { Room } from "./Room";
 import { Stage } from "./Stage";
 import { Opening } from "./Opening";
 import { forget, past, remember, token, why, type Past, useNoLine } from "./session";
-import { sfx, wake } from "./audio";
+import { overture, sfx, wake } from "./audio";
 
 const Q = new URLSearchParams(location.search);
 export function App() { return Q.get("chair") === "2" && Q.get("case") ? <Chair code={Q.get("case")!} /> : <Main />; }
@@ -16,6 +16,7 @@ function Chair({ code }: { code: string }) {
   return id ? <Lost onLeave={() => location.reload()}><Room chair session={{ roomId: id, token: me }} me="Second detective" onLeave={() => {}} onOpen={() => {}} /></Lost> : <Stage lit={false} focus="board"><p className="line">{bad || "Signing in"}</p></Stage>;
 }
 function Main() {
+  useEffect(overture, []);
   const wanted = new URLSearchParams(location.search).get("case")?.toUpperCase() ?? "";
   const [here, setHere] = useState<Past | null>(() => past().find((p) => p.code === wanted) ?? null);
   const [asked, setAsked] = useState(wanted), [door, setDoor] = useState(0); const enter = (p: Past) => { remember(p); history.replaceState(null, "", `?case=${p.code}`); setHere(p); };
