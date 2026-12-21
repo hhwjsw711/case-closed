@@ -35,6 +35,7 @@
 - On phones the tutorial card covered the button it asked for. It now carries that button itself, and folds away while a paper is held.
 - Anchor Browser marks a run that used up its steps as an error even when it returns a sound report. We were discarding those. One of three errands failed this way; after the fix, three of three came back with evidence.
 - With the server unreachable, the demo button waited silently. The page now says there is no line.
+- On the first public run Daytona refused a sandbox: the account allows ten CPUs at once and idle ones were held for five minutes. The demo also moved on as if Python had answered. Sandboxes now go after one quiet minute, a waiting room takes back the one idle longest, and if none comes free the demo says no code ran. Tested with 13 rooms at once.
 
 ## Known issues
 - `spectrum-ts` brings in 23 moderate npm advisories through its link-preview dependency (`css-what`). It runs only on the server and we do not use link previews. The offered fix is a breaking downgrade.

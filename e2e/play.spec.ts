@@ -99,3 +99,8 @@ test("the film loads whole, plays, seeks and hands over to the case", async ({ p
 test("a dead line says so and recovers", async ({ page: p }) => {
   await p.goto("/"); await expect(p.locator(".hero")).toBeVisible(); await p.waitForTimeout(800); await p.context().setOffline(true); await p.click(".hero >> text=Try the demo"); await expect(p.locator(".say .err")).toContainText("No line to the office", { timeout: 40_000 }); await p.context().setOffline(false); await expect(p.locator(".pinned").first()).toBeVisible({ timeout: 30_000 });
 });
+test("with no sandbox free, the demo says no code ran", async ({ page: p }) => {
+  // Stand in for a full Daytona account: the backend's rows arrive marked as the reader's.
+  await p.routeWebSocket(/convex/, (ws) => { const up = ws.connectToServer(); up.onMessage((m) => ws.send(typeof m === "string" ? m.replaceAll('"engine":"daytona"', '"engine":"reader"') : m)); });
+  test.setTimeout(90_000); await p.goto("/"); await p.click(".hero >> text=Try the demo"); await guide(p, "Two detectives, one board"); await p.click("text=Skip this"); await p.click("text=Skip this"); await p.click("text=To the terminal"); await p.click("text=Run it"); await expect(p.locator(".guide")).toContainText("no Python ran", { timeout: 40_000 }); await guide(p, "Ask the machine"); await p.click("text=Read the jumps"); await guide(p, "00:40 UTC"); await p.click("text=Skip this"); await p.click("text=Skip this"); await p.click("text=Show me the record"); await expect(p.locator(".record")).toContainText("nothing was executed");
+});

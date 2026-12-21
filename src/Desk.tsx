@@ -17,7 +17,7 @@ export function Terminal({ session, b, onBack }: Props) {
 }
 function Shell({ session }: { session: Session }) {
   const log = useQuery(api.terminal.screen, session); const run = useMutation(api.terminal.run); const [cmd, setCmd] = useState(""); const [err, setErr] = useState(""); const hist = useRef<string[]>([]); const hi = useRef(0); const box = useBottom(log);
-  const last = log?.at(-1); const was = useRef(false); const running = last?.status === "running"; useEffect(() => { if (was.current && !running) tell("ran"); was.current = running; }, [running]);
+  const last = log?.at(-1); const was = useRef(false); const running = last?.status === "running"; useEffect(() => { if (was.current && !running) { tell(last?.engine === "reader" ? "read" : "ran"); if (last?.command.startsWith("jumps")) tell("jumped"); } was.current = running; }, [running]);
   const enter = async (c: string) => { if (running) return; sfx.key(); setErr(""); try { await run({ ...session, command: c }); } catch (x) { setErr(why(x)); } }; const engine = log?.filter((l) => l.engine && l.engine !== "desk").at(-1)?.engine;
   return <div className="shell" ref={box} onClick={(e) => { if (e.target === e.currentTarget) e.currentTarget.querySelector("textarea")?.focus(); }}>
     <pre>{"GAUGE HOUSE MACHINE  recovered disk, all times UTC\nTry:  cat README.txt     Shell and python3 both work.\nPin a line to the board:  pin <file> <hh:mm>\n"}</pre>

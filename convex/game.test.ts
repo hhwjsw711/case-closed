@@ -93,3 +93,14 @@ describe("the outside line", () => {
     expect(await t.mutation(internal.wireData.inbound, { messageId: "m2", spaceId: "sp1", text: "STOP" })).toMatch(/Line closed/); expect((await t.query(api.wireData.calls, s)).linked).toBe(false);
   });
 });
+
+describe("sandboxes", () => {
+  it("takes back only a sandbox nobody is using, longest idle first", async () => {
+    const t = make(); const rooms = await Promise.all(["a", "b", "c"].map((c) => open(t, c))); const id = (i: number) => rooms[i].s.roomId;
+    const row = (i: number, status: "running" | "done") => t.run((ctx) => ctx.db.insert("terminal", { roomId: id(i), by: "Hart", command: "ls", output: "", status, engine: "daytona" }));
+    for (const i of [0, 1, 2]) await t.run((ctx) => ctx.db.patch(id(i), { sandboxId: `box${i}` }));
+    await row(0, "running"); vi.advanceTimersByTime(1000); await row(1, "done"); vi.advanceTimersByTime(1000); await row(2, "done"); const spare = () => t.mutation(internal.terminal.spare, {});
+    expect(await spare()).toBeNull(); vi.advanceTimersByTime(15_000); expect(await spare()).toBe("box1"); expect(await spare()).toBe("box2"); expect(await spare()).toBeNull();
+    expect(await t.run(async (ctx) => (await ctx.db.get(id(1)))!.sandboxId)).toBeFalsy();
+  });
+});

@@ -1,4 +1,5 @@
 import { v } from "convex/values";
+import type { Id } from "./_generated/dataModel";
 import { internalMutation, internalQuery, mutation, query } from "./_generated/server";
 import { internal } from "./_generated/api";
 import { clean, discover, limit, limits, session, whoIs } from "./lib";
@@ -20,6 +21,12 @@ export const run = mutation({ args: { ...session, command: v.string() }, handler
 export const done = internalMutation({ args: { id: v.id("terminal"), roomId: v.id("rooms"), output: v.string(), engine: v.union(v.literal("daytona"), v.literal("reader")), command: v.string(), sandboxId: v.optional(v.string()) }, handler: async (ctx, a) => {
   const row = await ctx.db.get(a.id); await ctx.db.patch(a.id, { status: "done", engine: a.engine, ms: row ? Math.round(Date.now() - row._creationTime) : undefined, output: (a.engine === "reader" ? read(a.command) : a.output).slice(0, 8000) });
   await ctx.db.patch(a.roomId, { sandboxId: a.sandboxId }); } });
+/** Gives up the sandbox of whichever room has left its terminal alone the longest, at least 12 seconds. The room gets a fresh one with its next command. */
+export const spare = internalMutation({ args: {}, returns: v.union(v.string(), v.null()), handler: async (ctx) => {
+  const seen = new Map<string, { at: number; busy: boolean }>();
+  for (const r of await ctx.db.query("terminal").order("desc").take(200)) { const k = r.roomId as string; const s = seen.get(k); if (!s) seen.set(k, { at: r._creationTime + (r.ms ?? 0), busy: r.status === "running" }); else if (r.status === "running" && Date.now() - r._creationTime < 60_000) s.busy = true; }
+  for (const [k, s] of [...seen].sort((a, b) => a[1].at - b[1].at)) { if (s.busy || Date.now() - s.at < 12_000 || Date.now() - s.at > 180_000) continue; const room = await ctx.db.get(k as Id<"rooms">); if (!room?.sandboxId) continue; await ctx.db.patch(room._id, { sandboxId: undefined }); return room.sandboxId; }
+  return null; } });
 export const files = internalQuery({ args: {}, handler: async () => CASE_FILES });
 
 /** Read-only stand-in for when the sandbox does not answer. It runs no code; it only reads the four files. */

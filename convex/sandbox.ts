@@ -14,7 +14,14 @@ export const exec = internalAction({
       const daytona = new Daytona({ apiKey: process.env.DAYTONA_API_KEY });
       let box = a.sandboxId ? await daytona.v0.get(a.sandboxId).then((b) => (b.state === "started" ? b : undefined), () => undefined) : undefined;
       if (!box) {
-        box = await daytona.v0.create({ language: "python", ephemeral: true, autoStopInterval: 5, networkBlockAll: true, labels: { app: "case-closed" } }, { timeout: 40 });
+        // The account runs ten at once. Each is let go after a quiet minute; when all are out, take back the one idle longest and try again.
+        const until = Date.now() + 40_000;
+        while (!box) try { box = await daytona.v0.create({ language: "python", ephemeral: true, autoStopInterval: 1, networkBlockAll: true, labels: { app: "case-closed" } }, { timeout: 40 }); }
+          catch (e) {
+            if (Date.now() > until || !/limit exceeded/i.test(e instanceof Error ? e.message : "")) throw e;
+            for (let id, took = false; !took && (id = await ctx.runMutation(internal.terminal.spare, {})); ) took = await daytona.v0.get(id).then(async (b) => { if (b.state !== "started") return false; await b.delete(); return true; }).catch(() => false); // an id may be long gone
+            await new Promise((r) => setTimeout(r, 2500 + Math.random() * 1500));
+          }
         const files = await ctx.runQuery(internal.terminal.files, {});
         const script = Object.entries(files).map(([n, body]) => `echo ${Buffer.from(body).toString("base64")} | base64 -d > /tmp/case/${n}`).join(" && ");
         await box.process.executeCommand(`mkdir -p /tmp/case && ${script}`, undefined, undefined, 15);
