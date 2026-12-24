@@ -16,47 +16,47 @@ function gauge() {
   return rows.join("\n") + "\n";
 }
 
-const door = `# GAUGE HOUSE - OUTER DOOR - all times UTC
-1998-10-23 07:52 BADGE 07 IN   T.WREN
-1998-10-23 11:05 BADGE 07 OUT  T.WREN
-1998-10-23 16:10 BADGE 07 REPORTED MISSING (see mail)
-${stamp(-372)} BADGE 02 IN   C.PELL
-${stamp(-340)} BADGE 02 OUT  C.PELL
-${stamp(-84)} BADGE 01 IN   O.MARSH
-${stamp(-68)} DOORBELL     VISITOR (opened from inside)
-${stamp(-34)} EXIT BUTTON  VISITOR
-${stamp(21)} BADGE 07 IN   T.WREN
-${stamp(44)} BADGE 07 OUT  T.WREN
-${stamp(425)} FORCED OPEN  PORT MERROW CONSTABULARY
-# BADGE 01 HAS NOT LEFT
+const door = `# 验潮站 - 外门门禁记录 - 全部时间为 UTC
+1998-10-23 07:52 门禁卡 07 进入   T.伦
+1998-10-23 11:05 门禁卡 07 离开   T.伦
+1998-10-23 16:10 门禁卡 07 报失（见内部邮件）
+${stamp(-372)} 门禁卡 02 进入   C.佩尔
+${stamp(-340)} 门禁卡 02 离开   C.佩尔
+${stamp(-84)} 门禁卡 01 进入   O.马什
+${stamp(-68)} 门铃         访客（由室内开门）
+${stamp(-34)} 出门按钮     访客离开
+${stamp(21)} 门禁卡 07 进入   T.伦
+${stamp(44)} 门禁卡 07 离开   T.伦
+${stamp(425)} 强行破门     梅罗港警署
+# 门禁卡 01 尚未离开
 `;
 
-const lamp = `# BREAKWATER LAMP - supply current, amps - all times UTC
+const lamp = `# 防波堤航标灯 - 供电电流（安培）- 全部时间为 UTC
 ${[-60, -30, 0, 10].map((m) => `${stamp(m)} 4.${10 + (Math.abs(m) % 7)}`).join("\n")}
-${stamp(18)} 0.00  SWITCHED OFF AT LAMP HOUSE (MANUAL)
+${stamp(18)} 0.00  灯屋手动关闭
 ${[25, 35, 45, 55].map((m) => `${stamp(m)} 0.00`).join("\n")}
-${stamp(57)} 4.12  SWITCHED ON AT LAMP HOUSE (MANUAL)
+${stamp(57)} 4.12  灯屋手动开启
 ${[70, 90, 120].map((m) => `${stamp(m)} 4.1${m % 3}`).join("\n")}
 `;
 
-const exchange = `# TOWN EXCHANGE - DATA CALLS OUT OF PORT MERROW - all times UTC
-CALLER                    START  END    TO
-Merrow Library            19:02  19:31  WorldGate
-Lantern Guest House       22:14  22:20  WorldGate
-T Wren, 3 Chapel Row      00:12  00:58  Norrland Maritime (data)
-Lantern Guest House       03:04  03:15  WorldGate
+const exchange = `# 城镇电话交换局 - 梅罗港外埠数据通话 - 全部时间为 UTC
+主叫方                    开始   结束   被叫方
+梅罗图书馆                19:02  19:31  万维门户 (WorldGate)
+提灯旅馆                  22:14  22:20  万维门户 (WorldGate)
+T.伦，教堂排3号           00:12  00:58  诺兰海运（数据传输）
+提灯旅馆                  03:04  03:15  万维门户 (WorldGate)
 `;
 
-const readme = `GAUGE HOUSE MACHINE - RECOVERED DISK
-Four files. The machine keeps UTC all year round. The town does not.
+const readme = `验潮站电脑 - 已恢复磁盘
+共四份文件。这台电脑全年采用 UTC 时间，小镇却并非如此。
 
-  door.log       who opened the outer door
-  gauge.csv      sea level in the well, every two minutes
-  lamp.log       current drawn by the breakwater lamp
-  exchange.log   data calls placed from town that night
+  door.log       外门门禁进出记录
+  gauge.csv      验潮井海平面水位，每两分钟采样一次
+  lamp.log       防波堤航标灯供电电流
+  exchange.log   当晚城镇发出的外埠数据通话记录
 
-You have a working shell and python3. When a line matters, pin it:
-  pin door.log 23:15        (file, then the UTC time that matters)
+你可以使用完整的 Shell 与 python3。找到关键记录时，将它钉到证据板上：
+  pin door.log 23:15        （先写文件名，再写关键的 UTC 时间）
 `;
 
 export const CASE_FILES: Record<string, string> = {
@@ -64,8 +64,8 @@ export const CASE_FILES: Record<string, string> = {
 };
 
 export const PINS: Record<string, { times: string[]; evidence: string; miss: string }> = {
-  "door.log": { times: ["00:21", "00:44"], evidence: "door_log", miss: "That line is routine. Who came in late, and when did they leave?" },
-  "gauge.csv": { times: ["00:40"], evidence: "gauge_log", miss: "The water is behaving itself at that minute. Look for a jump the tide cannot explain." },
-  "lamp.log": { times: ["00:18", "00:57"], evidence: "lamp_log", miss: "The lamp is steady then. When does the current change?" },
-  "exchange.log": { times: ["00:12", "00:58"], evidence: "exchange_log", miss: "An ordinary call. Whose call overlaps the trouble?" },
+  "door.log": { times: ["00:21", "00:44"], evidence: "door_log", miss: "这行只是常规记录。谁在深夜进来了，又是何时离开的？" },
+  "gauge.csv": { times: ["00:40"], evidence: "gauge_log", miss: "那一分钟水面风平浪静。找找潮汐本身无法解释的水位骤升。" },
+  "lamp.log": { times: ["00:18", "00:57"], evidence: "lamp_log", miss: "那个时间航标灯电流很稳定。电流究竟是在何时发生变化的？" },
+  "exchange.log": { times: ["00:12", "00:58"], evidence: "exchange_log", miss: "只是一通寻常通话。谁的通话时段正好覆盖了出事的时间？" },
 };

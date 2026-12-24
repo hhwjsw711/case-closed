@@ -29,10 +29,10 @@ export async function whoIs(ctx: QueryCtx, a: { roomId: Id<"rooms">; token: stri
   const tokenHash = await hash(a.token);
   const me = await ctx.db.query("members").withIndex("by_token", (q) => q.eq("tokenHash", tokenHash).eq("roomId", a.roomId)).unique();
   const room = me && (await ctx.db.get(a.roomId));
-  if (!me || !room) return fail("You are not on this case.");
+  if (!me || !room) return fail("你不在本案调查组中。");
   return { me, room };
 }
-export async function limit(ctx: MutationCtx, name: Parameters<typeof limits.limit>[1], key: string, message = "Slow down a moment.") {
+export async function limit(ctx: MutationCtx, name: Parameters<typeof limits.limit>[1], key: string, message = "操作太快了，请稍等片刻。") {
   const r = await limits.limit(ctx, name as "board", { key }); if (!r.ok) fail(message);
 }
 export async function heldIds(ctx: QueryCtx, roomId: Id<"rooms">) {

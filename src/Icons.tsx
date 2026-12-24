@@ -1,3 +1,4 @@
+import { useId } from "react";
 /** One hand-inked set, drawn on a 24 grid with a single pen weight. */
 const D: Record<string, string> = {
   board: "M3 5h18v13H3zM7 9h3v4H7zM14 8h3.5v3H14zM8.5 9l7-1",
@@ -14,5 +15,16 @@ const D: Record<string, string> = {
   screens: "M3 5h11v8H3zM6 16h5M10 10.500h11v8H10zM13 21.500h5", glass: "M6 3h12M6 21h12M7 3c0 5 3.500 6 5 9 1.500-3 5-4 5-9M7 21c0-5 3.500-6 5-9 1.500 3 5 4 5 9",
 };
 export function Icon({ n }: { n: string }) { return <svg className="ico" viewBox="0 0 24 24" aria-hidden><path d={D[n]} /></svg>; }
-/** The rubber stamp from the end of the film, used wherever the name appears. */
-export const Mark = ({ className = "" }: { className?: string }) => <span className={`mark ${className}`} role="img" aria-label="Case Closed" />;
+/** The rubber stamp brand mark, localized in Chinese. */
+export function Mark({ className = "" }: { className?: string }) {
+  const id = useId();
+  return <svg className={`mark ${className}`} viewBox="0 0 300 104" role="img" aria-label="结案">
+    <defs><filter id={id}><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="7" result="n" /><feDisplacementMap in="SourceGraphic" in2="n" scale="1.6" xChannelSelector="R" yChannelSelector="G" /></filter></defs>
+    <g filter={`url(#${id})`} fill="none" stroke="currentColor">
+      <rect x="6" y="6" width="288" height="92" rx="2" strokeWidth="6" />
+      <rect x="15" y="15" width="270" height="74" rx="1" strokeWidth="2.2" />
+      <text x="104" y="73" textAnchor="middle" fill="currentColor" stroke="none" fontFamily="var(--news)" fontWeight="700" fontSize="60">结</text>
+      <text x="196" y="73" textAnchor="middle" fill="currentColor" stroke="none" fontFamily="var(--news)" fontWeight="700" fontSize="60">案</text>
+    </g>
+  </svg>;
+}

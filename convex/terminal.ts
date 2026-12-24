@@ -7,11 +7,11 @@ import { CASE_FILES, PINS } from "./case/logs";
 
 export const screen = query({ args: session, handler: async (ctx, a) => { await whoIs(ctx, a); return (await ctx.db.query("terminal").withIndex("by_room", (q) => q.eq("roomId", a.roomId)).order("desc").take(25)).reverse(); } });
 export const run = mutation({ args: { ...session, command: v.string() }, handler: async (ctx, a) => {
-  const { me, room } = await whoIs(ctx, a); await limit(ctx, "terminal", me._id, "The machine is still thinking."); const command = clean(a.command, 1500); if (!command) return;
+  const { me, room } = await whoIs(ctx, a); await limit(ctx, "terminal", me._id, "机器还在运算中，请稍候。"); const command = clean(a.command, 1500); if (!command) return;
   const pin = command.match(/^pin\s+(\S+)\s+(?:1998-10-25\s+)?(\d\d:\d\d)$/i);
   if (/^pin\b/i.test(command)) {
-    const rule = pin && PINS[pin[1].toLowerCase()]; let output = "usage: pin <file> <hh:mm>     e.g. pin door.log 23:15";
-    if (rule) output = rule.times.includes(pin[2]) ? ((await discover(ctx, a.roomId, rule.evidence, me.name)) ? "PRINTED. It is on the board." : "Already on the board.") : rule.miss;
+    const rule = pin && PINS[pin[1].toLowerCase()]; let output = "用法：pin <文件名> <hh:mm>    例如：pin door.log 23:15";
+    if (rule) output = rule.times.includes(pin[2]) ? ((await discover(ctx, a.roomId, rule.evidence, me.name)) ? "已打印并钉上证据板。" : "这份证据已在证据板上了。") : rule.miss;
     return void (await ctx.db.insert("terminal", { roomId: a.roomId, by: me.name, command, output, status: "done", engine: "desk" }));
   }
   const id = await ctx.db.insert("terminal", { roomId: a.roomId, by: me.name, command, output: "", status: "running" });
@@ -33,12 +33,12 @@ export const files = internalQuery({ args: {}, handler: async () => CASE_FILES }
 export function read(command: string): string {
   const [cmd, ...args] = command.trim().split(/\s+/); const file = (n?: string) => (n && Object.hasOwn(CASE_FILES, n) ? CASE_FILES[n] : undefined); const last = args.at(-1);
   if (cmd === "ls") return Object.keys(CASE_FILES).join("   ");
-  const body = file(last); const help = "Reader mode understands: ls, cat FILE, head FILE, tail FILE, grep WORD FILE, jumps gauge.csv";
-  if (["cat", "head", "tail", "grep", "jumps"].includes(cmd) && body === undefined) return `${cmd}: ${last ?? "?"}: no such file\n${help}`;
+  const body = file(last); const help = "只读模式支持命令：ls、cat 文件名、head 文件名、tail 文件名、grep 关键词 文件名、jumps gauge.csv";
+  if (["cat", "head", "tail", "grep", "jumps"].includes(cmd) && body === undefined) return `${cmd}: ${last ?? "?"}: 找不到该文件\n${help}`;
   const lines = (body ?? "").trimEnd().split("\n");
-  if (cmd === "cat") return lines.slice(0, 120).join("\n") + (lines.length > 120 ? `\n... ${lines.length - 120} more lines (use grep)` : "");
+  if (cmd === "cat") return lines.slice(0, 120).join("\n") + (lines.length > 120 ? `\n... 其余 ${lines.length - 120} 行未显示（请使用 grep 筛选）` : "");
   if (cmd === "head") return lines.slice(0, 12).join("\n"); if (cmd === "tail") return lines.slice(-12).join("\n");
-  if (cmd === "grep") { const w = args.slice(0, -1).filter((x) => !x.startsWith("-")).join(" ").replace(/['"]/g, "").toLowerCase(); return lines.filter((l) => l.toLowerCase().includes(w)).slice(0, 80).join("\n") || "(nothing)"; }
-  if (cmd === "jumps" && last === "gauge.csv") { const r = lines.slice(1).map((l) => l.split(",")); return "largest rises in two minutes\n" + r.map((x, i) => ({ t: x[0], d: i ? +x[1] - +r[i - 1][1] : 0 })).sort((p, q) => q.d - p.d).slice(0, 5).map((x) => `${x.t}   +${x.d.toFixed(3)} m`).join("\n"); }
+  if (cmd === "grep") { const w = args.slice(0, -1).filter((x) => !x.startsWith("-")).join(" ").replace(/['"]/g, "").toLowerCase(); return lines.filter((l) => l.toLowerCase().includes(w)).slice(0, 80).join("\n") || "（无匹配结果）"; }
+  if (cmd === "jumps" && last === "gauge.csv") { const r = lines.slice(1).map((l) => l.split(",")); return "两分钟内最大水位跃升\n" + r.map((x, i) => ({ t: x[0], d: i ? +x[1] - +r[i - 1][1] : 0 })).sort((p, q) => q.d - p.d).slice(0, 5).map((x) => `${x.t}   +${x.d.toFixed(3)} m`).join("\n"); }
   return help;
 }

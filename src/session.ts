@@ -11,7 +11,7 @@ export function token(slot = "cc.token") { let t = localStorage.getItem(slot); i
 export type Past = { roomId: Id<"rooms">; code: string; name: string; at: number; demo?: boolean };
 export const past = (): Past[] => { try { return JSON.parse(localStorage.getItem("cc.cases") ?? "[]"); } catch { return []; } };
 export const remember = (p: Past) => localStorage.setItem("cc.cases", JSON.stringify([p, ...past().filter((x) => x.roomId !== p.roomId)].slice(0, 5)));
-export const why = (e: unknown) => (e instanceof ConvexError ? String(e.data) : "The line dropped. Try that again.");
+export const why = (e: unknown) => (e instanceof ConvexError ? String(e.data) : "线路断开，请再试一次。");
 export const forget = (id: string) => localStorage.setItem("cc.cases", JSON.stringify(past().filter((x) => x.roomId !== id)));
 /** Says so when the line to the backend is down, or when a request has gone unanswered. Convex retries by itself, so the words promise only that. */
-export function useNoLine(waiting: boolean): string { const up = useConvexConnectionState().isWebSocketConnected; const bad = waiting || !up; const [late, setLate] = useState(false); useEffect(() => { if (!bad) return setLate(false); const t = setTimeout(() => setLate(true), up ? 6000 : 3500); return () => clearTimeout(t); }, [bad, up]); return late && bad ? "No line to the office. Check your connection. This will carry on by itself when the line is back." : ""; }
+export function useNoLine(waiting: boolean): string { const up = useConvexConnectionState().isWebSocketConnected; const bad = waiting || !up; const [late, setLate] = useState(false); useEffect(() => { if (!bad) return setLate(false); const t = setTimeout(() => setLate(true), up ? 6000 : 3500); return () => clearTimeout(t); }, [bad, up]); return late && bad ? "无法接通事务所线路，请检查网络连接。线路恢复后会自动继续。" : ""; }

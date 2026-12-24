@@ -29,7 +29,7 @@ export const exec = internalAction({
       // The command is passed as base64 so quoting is never interpreted outside the sandbox shell.
       const b64 = Buffer.from(a.command).toString("base64");
       const r = await box.process.executeCommand(`cd /tmp/case && echo ${b64} | base64 -d > /tmp/cmd.sh && (ulimit -t 8 -u 128 -f 20480; timeout 10 bash /tmp/cmd.sh) 2>&1 | head -c 7000`, undefined, undefined, 15);
-      await finish(r.result || "(no output)", "daytona", box.id);
+      await finish(r.result || "（无输出）", "daytona", box.id);
     } catch (e) { console.warn("daytona unavailable:", e instanceof Error ? e.message.slice(0, 200) : "unknown"); await finish("", "reader"); }
   },
 });

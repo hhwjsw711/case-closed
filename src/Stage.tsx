@@ -24,5 +24,5 @@ const PLATE: Record<string, string> = { terminal: "machine", recorder: "tape", p
 /** A leaned-in view of one object, with content laid out in the plate's own coordinates. */
 export function CloseUp({ plate, children, label, onBack, onPlate }: { plate: string; onPlate?: ReactNode; children?: ReactNode; label: string; onBack: () => void }) {
   useEffect(() => { const k = (e: KeyboardEvent) => e.key === "Escape" && onBack(); addEventListener("keydown", k); return () => removeEventListener("keydown", k); }, [onBack]);
-  return <section className={`closeup cu-${plate}`} aria-label={label}><div className="cuplate" style={{ backgroundImage: `url(/room/${PLATE[plate] ?? plate}.jpg)` }}>{onPlate}</div>{children}<button className="back" onClick={onBack}>Step back</button></section>;
+  return <section className={`closeup cu-${plate}`} aria-label={label}><div className="cuplate" style={{ backgroundImage: `url(/room/${PLATE[plate] ?? plate}.jpg)` }}>{onPlate}</div>{children}<button className="back" onClick={onBack}>退后</button></section>;
 }

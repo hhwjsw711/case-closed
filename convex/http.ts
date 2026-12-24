@@ -11,12 +11,13 @@ http.route({ pathPrefix: "/web/", method: "GET", handler: httpAction(async (_ctx
   const u = new URL(req.url); const path = u.pathname.split("/web/")[1] ?? "";
   if (path === "search") return html(searchPage(u.searchParams.get("q") ?? ""));
   const p = Object.hasOwn(PAGES, path) ? PAGES[path] : undefined;
-  return p ? html(renderPage(path, p)) : html(renderPage("404", { site: "WorldGate", title: "Not found", theme: "directory", html: `<h1>404</h1><p>The page you want has moved, or never was. <a href="./">Directory</a></p>` }), 404);
+  return p ? html(renderPage(path, p)) : html(renderPage("404", { site: "万维门户", title: "未找到页面", theme: "directory", html: `<h1>404</h1><p>你要访问的页面已移动，或从未存在。<a href="./">返回目录</a></p>` }), 404);
 }) });
 http.route({ path: "/web/halcyon-staff", method: "POST", handler: httpAction(async (_ctx, req) => {
   const f = new URLSearchParams((await req.text()).slice(0, 500)); const norm = (s: string | null) => (s ?? "").toUpperCase().replace(/[^A-Z]/g, "");
-  if (norm(f.get("user")) === "OMARSH" && norm(f.get("pass")) === STAFF_PASSWORD) return html(renderPage(`mail-${STAFF_KEY}`, PAGES[`mail-${STAFF_KEY}`]));
-  return html(renderPage("halcyon-staff", { ...PAGES["halcyon-staff"], html: `<p style="color:#a00"><b>Name or password not known.</b></p>` + PAGES["halcyon-staff"].html }), 401);
+  const passRaw = (f.get("pass") ?? "").trim();
+  if (norm(f.get("user")) === "OMARSH" && (norm(passRaw) === STAFF_PASSWORD || /^三趾鸥号?$/.test(passRaw))) return html(renderPage(`mail-${STAFF_KEY}`, PAGES[`mail-${STAFF_KEY}`]));
+  return html(renderPage("halcyon-staff", { ...PAGES["halcyon-staff"], html: `<p style="color:#a00"><b>用户名或密码不正确。</b></p>` + PAGES["halcyon-staff"].html }), 401);
 }) });
 
 // Photon deliveries: HMAC over the raw body, five-minute replay window, constant-time compare.

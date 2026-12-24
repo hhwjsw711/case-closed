@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Icon, Mark } from "./Icons";
 /** Scenes of the film, at the second they begin. */
-const SCENES: [number, string][] = [[0, "The rain"], [9, "The lamp"], [14, "The file"], [19.6, "The board"], [27.3, "The telephone"], [29.3, "The machine"], [35.5, "The tape"], [43.8, "The clock"], [50, "Case closed"]];
+const SCENES: [number, string][] = [[0, "雨夜"], [9, "台灯"], [14, "卷宗"], [19.6, "证据板"], [27.3, "电话"], [29.3, "电脑"], [35.5, "磁带"], [43.8, "时钟"], [50, "结案"]];
 const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 /** The host has no byte ranges, so the reel is fetched whole, with honest progress, and played from memory. That also lets Safari play and seek it. */
 export function Film({ onClose, onPlay }: { onClose: () => void; onPlay: () => void }) {
@@ -16,12 +16,12 @@ export function Film({ onClose, onPlay }: { onClose: () => void; onPlay: () => v
   const seek = (s: number) => { if (v.current && src) { v.current.currentTime = Math.max(0, Math.min(D - .1, s)); setEnd(false); } };
   useEffect(() => { const back = document.activeElement as HTMLElement | null; box.current?.focus(); stir(); const k = (e: KeyboardEvent) => { stir(); if (e.key === "Escape" && !document.fullscreenElement) onClose(); if (e.key === " " && !(e.target as HTMLElement).closest("button")) { e.preventDefault(); toggle(); } if ((e.target as HTMLElement).tagName !== "INPUT") { if (e.key === "ArrowRight") seek((v.current?.currentTime ?? 0) + 5); if (e.key === "ArrowLeft") seek((v.current?.currentTime ?? 0) - 5); } if (e.key === "Tab") { const f = [...box.current!.querySelectorAll<HTMLElement>("button:not(:disabled),input")]; const i = f.indexOf(document.activeElement as HTMLElement); e.preventDefault(); f[(i + (e.shiftKey ? -1 : 1) + f.length) % f.length]?.focus(); } }; addEventListener("keydown", k); return () => { removeEventListener("keydown", k); clearTimeout(rest.current); back?.focus?.(); }; }, []); // eslint-disable-line
   const now = SCENES.filter(([s]) => s <= t + .05).at(-1)![1];
-  return <div className={`film ${idle && run ? "idle" : ""}`} ref={box} tabIndex={-1} role="dialog" aria-modal="true" aria-label="The film" onPointerMove={stir}>
+  return <div className={`film ${idle && run ? "idle" : ""}`} ref={box} tabIndex={-1} role="dialog" aria-modal="true" aria-label="预告短片" onPointerMove={stir}>
     <div className="gate">{src && <video ref={v} src={src} autoPlay playsInline muted={quiet} onClick={toggle} onPlay={() => { setRun(true); setEnd(false); }} onPause={() => setRun(false)} onEnded={() => setEnd(true)} onTimeUpdate={(e) => setT(e.currentTarget.currentTime)} />}
-      {!src && <div className="threading"><Mark />{bad ? <><p>The reel did not arrive.</p><button className="ask" onClick={() => setGo(go + 1)}>Try again</button></> : <><p>Threading the film</p><i style={{ scale: `${got} 1` }} /></>}</div>}
-      {end && <div className="after"><p>That is the room. The case is still open.</p><div><button className="stampit" onClick={onPlay}>Open the case</button><button className="ask" onClick={toggle}>Watch again</button></div></div>}</div>
-    <div className="reelbar"><button onClick={toggle} disabled={!src} aria-label={run ? "Pause" : "Play"}><Icon n={run ? "pause" : "play"} /></button>
-      <div className="threadline"><input type="range" min={0} max={D} step={.05} value={t} disabled={!src} aria-label="Position" aria-valuetext={`${mmss(t)}, ${now}`} onChange={(e) => seek(+e.target.value)} /><i className="string" style={{ width: `${t / D * 100}%` }} />{SCENES.map(([s, n]) => <button key={n} tabIndex={-1} className={`mark-pin ${s <= t ? "on" : ""}`} style={{ left: `${s / D * 100}%` }} onClick={() => seek(s)} aria-label={n}><span>{n}</span></button>)}</div>
-      <output>{mmss(t)}</output><button onClick={() => setQuiet(!quiet)} aria-label={quiet ? "Sound on" : "Sound off"}><Icon n={quiet ? "mute" : "sound"} /></button><button onClick={() => (document.fullscreenElement ? document.exitFullscreen() : box.current?.requestFullscreen?.())} aria-label="Full screen"><Icon n="full" /></button></div>
-    <button className="shutfilm" onClick={onClose} aria-label="Close the film"><Icon n="close" /></button></div>;
+      {!src && <div className="threading"><Mark />{bad ? <><p>胶片未能送达。</p><button className="ask" onClick={() => setGo(go + 1)}>重试</button></> : <><p>正在装片</p><i style={{ scale: `${got} 1` }} /></>}</div>}
+      {end && <div className="after"><p>这就是那间办公室。案件仍未侦破。</p><div><button className="stampit" onClick={onPlay}>开启案件</button><button className="ask" onClick={toggle}>再看一遍</button></div></div>}</div>
+    <div className="reelbar"><button onClick={toggle} disabled={!src} aria-label={run ? "暂停" : "播放"}><Icon n={run ? "pause" : "play"} /></button>
+      <div className="threadline"><input type="range" min={0} max={D} step={.05} value={t} disabled={!src} aria-label="播放进度" aria-valuetext={`${mmss(t)}，${now}`} onChange={(e) => seek(+e.target.value)} /><i className="string" style={{ width: `${t / D * 100}%` }} />{SCENES.map(([s, n]) => <button key={n} tabIndex={-1} className={`mark-pin ${s <= t ? "on" : ""}`} style={{ left: `${s / D * 100}%` }} onClick={() => seek(s)} aria-label={n}><span>{n}</span></button>)}</div>
+      <output>{mmss(t)}</output><button onClick={() => setQuiet(!quiet)} aria-label={quiet ? "开启声音" : "关闭声音"}><Icon n={quiet ? "mute" : "sound"} /></button><button onClick={() => (document.fullscreenElement ? document.exitFullscreen() : box.current?.requestFullscreen?.())} aria-label="全屏"><Icon n="full" /></button></div>
+    <button className="shutfilm" onClick={onClose} aria-label="关闭短片"><Icon n="close" /></button></div>;
 }
